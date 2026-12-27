@@ -52,4 +52,4 @@ function draw(id, img, r, tele) {
     if (r.aim[0] !== null) { const [x, y] = [r.aim[0] * W, r.aim[1] * H], q = 24; g.strokeStyle = col; g.strokeRect(x - q, y - q, 2 * q, 2 * q); }
   } else { const w = (W * Math.tan((3.185 * Math.PI) / 180)) / Math.tan((20 * Math.PI) / 180), h = (w * 9) / 16; g.strokeStyle = col; g.strokeRect((W - w) / 2, (H - h) / 2, w, h); }
 }
-window.ready = document.fonts.ready.then(() => Promise.all(['200 20px Saira', '300 20px Saira', '400 20px Saira', '300 20px KJP', '400 20px KJP'].map((f) => document.fonts.load(f, 'あ1')))).then(() => DURATION);
+window.ready = Promise.all([document.fonts.ready, screen.ready]).then(() => Promise.all(['200 20px Saira', '300 20px Saira', '400 20px Saira', '700 20px Saira', '300 20px KJP', '400 20px KJP'].map((f) => document.fonts.load(f, 'あ1')))).then(() => DURATION);

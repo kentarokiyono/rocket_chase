@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/broadcast.js src/demo.js --bundle --minify --charset=utf8 --outdir=dist --loader:.woff2=dataurl --loader:.woff=empty"
+    "build": "esbuild src/broadcast.js src/demo.js --bundle --minify --charset=utf8 --outdir=dist --loader:.woff2=dataurl --loader:.woff=empty --loader:.jpg=dataurl"
   },
   "devDependencies": {
     "@fontsource/saira": "^6.0.1",

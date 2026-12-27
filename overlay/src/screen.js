@@ -10,15 +10,15 @@ export class Screen {
     root.innerHTML = '<canvas class="gl"></canvas><div class="shade"></div><div class="hud"></div>';
     this.size = { width: Math.round(1280 * scale), height: Math.round(720 * scale) };
     this.canvas = root.querySelector('.gl');
-    this.gl = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.gl = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, preserveDrawingBuffer: true });
     this.gl.setPixelRatio(1); this.gl.setSize(this.size.width, this.size.height, false); this.gl.setClearColor(0, 0);
-    this.rocket = new RocketView(); this.hud = new Hud(root.querySelector('.hud'), opts);
+    this.rocket = new RocketView(this.gl, this.size); this.ready = this.rocket.ready; this.hud = new Hud(root.querySelector('.hud'), opts);
   }
 
   render(t, view, opts = {}) {
     const level = opts.level ?? (view === 'cg' ? 1 : 0);
     this.hud.update(t, view, { ...opts, level });
     this.canvas.style.opacity = level;
-    if (level > 0) this.rocket.render(this.gl, t, this.size);
+    if (level > 0) this.rocket.render(t);
   }
 }

@@ -69,7 +69,7 @@ pytest
 - `overlay/broadcast.html` を OBS のブラウザソース（1920x1080）で開く。いまは記録 `overlay/log.js` を再生する。追尾プログラムとの直結は未実装。
 - キー操作: `C` CG、`V` カメラ、`スペース` 自動、`A` 飛行中断（CGを出さず時計を止める。もう一度押すと解除）。
 - 飛行中断は自動で判定できない。**中断したら必ず `A` を押す。** 押さないと、予定どおり飛んでいるCGが流れる。
-- 時刻は3号機の計画値（フェアリング分離だけは2号機の実績）。経路・機体の細部は想定。高度と速度も想定のため、ふだんは出さない（URL に `?numbers=1` を付けると出る）。4号機の計画が公表されたら `overlay/src/flight.js` を直す。
+- 時刻は3号機の計画値（フェアリング分離だけは2号機の実績）。経路は想定。機体の外形・継ぎ目・文字はスペースワン公式サイトの機体図に合わせた。切り離したあとに見える内部と衛星は想定。高度と速度も想定のため、ふだんは出さない（URL に `?numbers=1` を付けると出る）。4号機の計画が公表されたら `overlay/src/flight.js` を直す。
 
 ```sh
 cd overlay && npm install && npm run build   # 画面を変えたとき。文言を変えたら先に ./fonts.sh
@@ -83,4 +83,8 @@ python -m kairos_tracker.sim.export --scenario clouds --frames demo/edit.json
 node demo/record.mjs out/demo.mp4
 ```
 
-地図は Natural Earth（パブリックドメイン）、書体は Saira と Noto Sans CJK JP（いずれも SIL OFL）。
+CG が重いときは URL に `?res=720` を付ける（CG を粗く描く）。Dynabook と OBS での動作は未確認。
+
+機体の文字とマークはスペースワン株式会社のもの。配信で使う前に許可を確認する。
+
+衛星画像は国土地理院「全国最新写真（シームレス）」を加工、NASA Blue Marble と夜間光（詳細は `overlay/assets/README.md`）。地図は Natural Earth（パブリックドメイン）、書体は Saira と Noto Sans CJK JP（いずれも SIL OFL）。
