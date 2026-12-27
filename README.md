@@ -1,4 +1,4 @@
-# Kushimoto Koza Space Live System (KSLS)
+# Kushimotokoza Space Live System (KSLS)
 
 串本古座スペースライブシステム。和歌山県串本町から打ち上がるカイロスロケットを、串本古座高校から自動追尾して中継するカメラの制御ソフト。
 
