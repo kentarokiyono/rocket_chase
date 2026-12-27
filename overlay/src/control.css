@@ -1,5 +1,6 @@
 :root { color-scheme: dark; --go: #ff7a3d; --line: #ffffff40; --dim: #ffffffb8; }
 body { margin: 0; background: #05080d; color: #fff; font: 400 15px/1.5 'Saira', 'KJP', 'Yu Gothic UI', sans-serif; font-variant-numeric: tabular-nums; }
+header { max-width: 1240px; margin: 0 auto; padding: 16px 16px 0; box-sizing: border-box; font-size: 20px; font-weight: 300; line-height: 1.2; }
 main { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; gap: 24px; }
 .side { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; } .status b { font-weight: 400; } .status .bad { color: var(--go); }
@@ -18,4 +19,4 @@ form { min-width: 0; } fieldset { border: 0; padding: 0; margin: 0 0 28px; min-w
 .item { display: grid; grid-template-columns: 20px 76px minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-bottom: 14px; } .item input:not([type]) { width: 100%; min-width: 0; }
 .item [name$='note'], .item em { grid-column: 2 / -1; } .info-row { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 2fr); margin-bottom: 8px; }
 .bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0; background: #05080d; border-top: 1px solid var(--line); } .bar span { flex: 1; }
-@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding: 24px; gap: 40px; } .side { position: sticky; top: 24px; align-self: start; } #show { columns: 2; } }
+@media (min-width: 900px) { header { padding: 24px 24px 0; } main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding: 24px; gap: 40px; } .side { position: sticky; top: 24px; align-self: start; } #show { columns: 2; } }
