@@ -7,8 +7,8 @@ import { Store } from './store.js';
 import { freshLive, launchLabel, missionTime, resolve } from './mission.js';
 
 const q = new URLSearchParams(location.search), log = window.KAIROS_LOG?.rows ?? [];
-const root = document.getElementById('screen'), scale = Math.min(innerWidth / 1280, innerHeight / 720);
-root.style.transform = `scale(${scale})`;
+const root = document.getElementById('screen'), fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); root.style.transform = `scale(${k})`; return k; }, scale = fit();
+addEventListener('resize', fit);
 // res=720 で CG を粗くして負荷を下げる
 const screen = new Screen(root, q.has('res') ? Number(q.get('res')) / 720 : scale * devicePixelRatio, { numbers: q.get('numbers') === '1' });
 const store = new Store(); let view = new ViewSelector(), plan, i = 0, last = -Infinity, beat = 0;

@@ -8,7 +8,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; gap: 24p
 .when { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .row { display: flex; gap: 8px; margin-bottom: 8px; } .row button { flex: 1 1 auto; white-space: nowrap; } [hidden] { display: none !important; } p { margin: 0 0 10px; color: var(--dim); }
 button, input, select { font: inherit; color: inherit; box-sizing: border-box; min-height: 40px; border-radius: 4px; border: 1px solid var(--line); background: #ffffff0f; padding: 4px 10px; }
-select { background: #141a22; } button { cursor: pointer; } button:hover:not(:disabled) { background: #ffffff24; } button:disabled { opacity: .4; cursor: default; }
+select { background: #141a22; } button { cursor: pointer; } button:hover:not(:disabled, .on, .main, .armed, #apply) { background: #ffffff24; } button:disabled { opacity: .4; cursor: default; }
 button.on { background: #fff; color: #05080d; } button.main, button.armed, #apply:not(:disabled) { background: var(--go); border-color: var(--go); color: #05080d; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--go); flex: none; vertical-align: -4px; }

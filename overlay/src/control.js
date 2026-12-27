@@ -59,8 +59,9 @@ $('#logo').onchange = async (e) => {
 };
 $('#nologo').onclick = () => { logo = ''; $('#logo').value = ''; $('#logoerr').textContent = ''; check(); };
 $('#revert').onclick = () => { fill(store.state.cfg); check(); };
-form.onsubmit = (e) => {
-  e.preventDefault(); check(); if ($('#apply').disabled) return;
+form.onsubmit = (e) => e.preventDefault();
+$('#apply').onclick = () => {
+  check(); if ($('#apply').disabled) return;
   // リハーサルと本番を切り替えたら時計などを初期化する
   store.set(draft.mode === store.state.cfg.mode ? { cfg: draft } : { cfg: draft, live: freshLive(Date.now()) });
 };
