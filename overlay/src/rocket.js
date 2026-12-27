@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { Earth, NOISE, NOISE_GLSL } from './earth.js';
 import { BURNS, motion } from './flight.js';
 
-// 外形、継ぎ目、文字の位置はスペースワンの機体図（全長18m、直径1.35m、フェアリング径1.5m）から読み取った。
+// 外形と継ぎ目の位置はスペースワンの機体図（全長18m、直径1.35m、フェアリング径1.5m）から読み取った。
 // 高さはノズル下端からのm。切り離したあとに見える内部の形は推定。
 const R = 0.675;
 const rng = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
@@ -13,7 +13,7 @@ const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 
 const canvas = (w, h, fill) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = fill; g.fillRect(0, 0, w, h); return [c, g]; };
 
 // 塗装面: 継ぎ目、点検口、鋲、汚れを描く。横=周方向、縦=高さ
-function skin(len, base, seed, { seams = [], soot = 0, split = false, carbon = false, radius = R, decal = null } = {}) {
+function skin(len, base, seed, { seams = [], soot = 0, split = false, carbon = false, radius = R } = {}) {
   const W = 2048, H = Math.min(4096, Math.round((len / (2 * Math.PI * radius)) * W)), r = rng(seed), px = W / (2 * Math.PI * radius);
   const [c, g] = canvas(W, H, base), [b, k] = canvas(W, H, '#808080'), [q, o] = canvas(W, H, carbon ? '#909090' : '#707070');
   for (let i = 0; i < 260; i++) { // むらと縦のすじ
@@ -31,17 +31,9 @@ function skin(len, base, seed, { seams = [], soot = 0, split = false, carbon = f
     g.beginPath(); g.roundRect(x, y, w, h, 8); g.stroke(); k.beginPath(); k.roundRect(x, y, w, h, 8); k.stroke(); for (const [a, d] of [[8, 8], [w - 8, 8], [8, h - 8], [w - 8, h - 8]]) { g.fillStyle = 'rgba(30,30,34,.5)'; g.beginPath(); g.arc(x + a, y + d, 2.4, 0, 7); g.fill(); }
   }
   if (soot) { const y0 = H * (1 - soot), gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, 'rgba(38,32,27,0)'); gr.addColorStop(1, 'rgba(38,32,27,.62)'); g.fillStyle = gr; g.fillRect(0, y0, W, H); for (let i = 0; i < 160; i++) { const h = r() * r() * (H - y0) * 1.2; g.fillStyle = `rgba(30,25,21,${r() * 0.12})`; g.fillRect(r() * W, H - h, 3 + r() * 26, h); } }
-  const map = tex(c, true); if (decal) document.fonts.load('700 100px Saira', 'SPACEON').then(() => { decal(g, px, W / 2, H); map.needsUpdate = true; });
+  const map = tex(c, true);
   return new THREE.MeshPhysicalMaterial({ map, bumpMap: tex(b), bumpScale: 1.4, roughnessMap: tex(q), roughness: 1, metalness: 0, clearcoat: carbon ? 0.15 : 0.35, clearcoatRoughness: 0.35 });
 }
-// 縦書きの SPACE ONE。文字の中心は上端から 1.01m、間隔 0.68m
-const INK = '#15161a', BLUE = '#1d4f97';
-const lettering = (g, px, cx) => { g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `700 ${0.36 * px / 0.7}px Saira`; [...'SPACEONE'].forEach((ch, i) => { const y = (i < 5 ? 1.01 + 0.68 * i : 4.49 + 0.68 * (i - 5)) * px, w = g.measureText(ch).width; g.save(); g.translate(cx, y + 0.18 * px); g.scale((0.28 * px) / w, 1); g.fillStyle = i < 5 ? INK : BLUE; g.fillText(ch, 0, 0); g.restore(); }); };
-const emblem = (g, px, cx) => {
-  const poly = (p, c) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](cx + x * px, y * px)); g.fill(); };
-  poly([[0.23, 0.22], [-0.23, 0.68], [-0.02, 0.68], [-0.02, 0.95], [0.23, 0.70]], INK); poly([[-0.02, 0.95], [0.23, 0.70], [0.23, 0.96], [-0.02, 1.21]], BLUE);
-  g.font = `700 ${0.15 * px}px Saira`; g.textBaseline = 'middle'; g.textAlign = 'left'; const a = g.measureText('SPACE ').width, b = g.measureText('ONE').width, k = (0.68 * px) / (a + b); g.save(); g.translate(cx - 0.34 * px, 1.40 * px); g.scale(k, 1); g.fillStyle = INK; g.fillText('SPACE', 0, 0); g.fillStyle = BLUE; g.fillText('ONE', a, 0); g.restore();
-};
 // しわのある断熱材
 function foil(color, seed) {
   const [c, g] = canvas(1024, 1024, '#808080'), r = rng(seed);
@@ -167,8 +159,8 @@ export class RocketView {
     const band = metal(0xb9b2a0, 0.42), joint = (y) => { const g = new THREE.Group(); g.add(ring(y, R - 0.002, 0.05, band), bolts(y, 60, R + 0.014)); return g; }, seamAt = (y0, y1, ...ys) => ys.map((y) => (y - y0) / (y1 - y0));
     this.nz = [nozzle(0.5, 0.42, 0.42), nozzle(0.42, 1.05, 9.42), nozzle(0.3, 0.6, 11.95), nozzle(0.09, 0.2, 13.17)];
     this.s1 = G(cyl(0.735, 0.735, 0.4, 1.06, skin(0.66, W, 13, { radius: 0.735, soot: 0.35 }), 160), cyl(0.755, 0.755, 0.36, 0.41, band, 160), cyl(0.735, R, 1.06, 1.12, matte(0xdcdddc, 0.5), 160), bolts(1.02, 72, 0.74),
-      shell(1.1, 8.06, 11, { seams: seamAt(1.1, 8.06, 1.55, 7.57), soot: 0.1, decal: lettering }), joint(8.06), shell(8.06, 9.49, 12, { seams: seamAt(8.06, 9.49, 9.02), open: true }), cyl(R * 0.98, 0.35, 8.0, 8.45, dark, 96), cyl(R - 0.02, R - 0.02, 8.0, 8.05, dark), this.nz[0]);
-    this.s2 = G(joint(9.49), shell(9.49, 11.2, 21, { decal: emblem }), cyl(0.44, R - 0.01, 9.3, 9.5, dark, 96), joint(11.2), shell(11.2, 12.55, 22, { seams: seamAt(11.2, 12.55, 12.1), open: true }), cyl(R * 0.98, 0.3, 11.15, 11.5, dark, 96), this.nz[1]);
+      shell(1.1, 8.06, 11, { seams: seamAt(1.1, 8.06, 1.55, 7.57), soot: 0.1 }), joint(8.06), shell(8.06, 9.49, 12, { seams: seamAt(8.06, 9.49, 9.02), open: true }), cyl(R * 0.98, 0.35, 8.0, 8.45, dark, 96), cyl(R - 0.02, R - 0.02, 8.0, 8.05, dark), this.nz[0]);
+    this.s2 = G(joint(9.49), shell(9.49, 11.2, 21), cyl(0.44, R - 0.01, 9.3, 9.5, dark, 96), joint(11.2), shell(11.2, 12.55, 22, { seams: seamAt(11.2, 12.55, 12.1), open: true }), cyl(R * 0.98, 0.3, 11.15, 11.5, dark, 96), this.nz[1]);
     this.s3 = G(joint(12.57), shell(12.57, 13.15, 31), cyl(0.6, 0.6, 12.2, 12.57, carbon(0.4, 33), 96), cyl(0.3, 0.6, 11.95, 12.2, carbon(0.3, 34), 96), this.nz[2]);
     // 液体推進のキックステージ。上に黒い円錐の台、機器を載せた輪、衛星が付く
     const boxes = Array.from({ length: 14 }, (_, i) => { const g = new THREE.Group(), w = i % 3 ? 0.13 : 0.2; g.add(mesh(new THREE.BoxGeometry(0.05, 0.17, w), i % 4 === 1 ? silver : matte(0x5a5f66, 0.5), 0.56, 14.52, 0)); g.rotation.y = i * 0.4488; return g; });
