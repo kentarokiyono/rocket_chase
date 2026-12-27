@@ -1,6 +1,6 @@
 :root { color-scheme: dark; --go: #ff7a3d; --line: #ffffff40; --dim: #ffffffb8; }
 body { margin: 0; background: #05080d; color: #fff; font: 400 15px/1.5 'Saira', 'KJP', 'Yu Gothic UI', sans-serif; font-variant-numeric: tabular-nums; }
-header { max-width: 1240px; margin: 0 auto; padding: 16px 16px 0; box-sizing: border-box; font-size: 20px; font-weight: 300; line-height: 1.2; }
+header { max-width: 1240px; margin: 0 auto; padding: 16px 16px 0; font-size: 20px; font-weight: 300; line-height: 1.2; }
 main { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; gap: 24px; }
 .side { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; } .status b { font-weight: 400; } .status .bad { color: var(--go); }
