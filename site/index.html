@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>カイロス4号機 打ち上げ中継</title>
+<meta name="claude:search" content="串本町から打ち上がるカイロスロケット4号機の中継案内ページ。打ち上げ予定までのカウントダウンと、第1段分離から衛星分離までの再現CG映像を見られる。場面のボタンを押すとその映像に移る。黒い宇宙と地球を背景にした画面。ロケット打ち上げライブ、カウントダウン、フライトシーケンス。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Saira:wght@200;300;400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05080d;--ink:#fff;--soft:#c3cbd6;--go:#ff7a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Saira,'Noto Sans JP','Yu Gothic UI',sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}a{color:inherit;text-underline-offset:4px}
+.hero{position:relative;min-height:min(100svh,900px);display:flex;flex-direction:column;justify-content:space-between;gap:42vh;padding:28px max(5vw,16px) 28px;overflow:hidden;isolation:isolate}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:#05080d}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#05080dcc,#05080d00 32%,#05080d00 45%,#05080de6 82%,#05080d)}
+.head{display:flex;justify-content:space-between;align-items:start;gap:16px 32px;flex-wrap:wrap}
+h1{font-size:clamp(26px,3.6vw,44px);font-weight:300;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.note{font-size:14px;line-height:1.5;color:var(--soft)}
+.foot{display:grid;gap:22px}
+.count{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 48px}
+.t{display:flex;flex-wrap:wrap;gap:0 .32em;font-size:clamp(44px,8.4vw,104px);font-weight:200;line-height:1}
+.t small{font-size:.24em;font-weight:400;margin-left:.2em}
+.date{font-size:18px;line-height:1.5}.date b{display:block;font-size:clamp(20px,2.4vw,28px);font-weight:300}
+.seq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:stretch}
+button{font:inherit;color:var(--ink);background:none;border:0;border-top:2px solid #ffffff59;padding:10px 0;min-height:56px;text-align:left;cursor:pointer;line-height:1.35}
+button span{display:block;font-size:14px;color:var(--soft)}
+button:hover{border-color:#fff}button[aria-pressed=true]{border-color:var(--go)}button[aria-pressed=true] span{color:#fff}
+#play{border:1px solid #ffffff59;border-radius:4px;padding:0 16px;text-align:center}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(28px,5vw,72px);padding:clamp(40px,6vw,80px) max(5vw,16px)}
+h2{font-size:24px;font-weight:300;line-height:1.3;margin-bottom:12px}.info p{color:var(--soft)}.info p+p{margin-top:12px}.info a{color:#fff}
+footer{border-top:1px solid #ffffff33;padding:28px max(5vw,16px) 40px;font-size:14px;line-height:1.7;color:var(--soft)}footer p{max-width:1100px;margin:0 0 8px}.info section{max-width:460px}
+@media(max-width:760px){.info{grid-template-columns:minmax(0,1fr)}.seq{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:34vh}video{height:58%;object-position:51% 50%;mask-image:linear-gradient(#000 70%,transparent)}.info section{max-width:none}}
+</style></head><body>
+<header class="hero">
+  <video id="v" src="flight.mp4" poster="poster.jpg" muted playsinline loop preload="auto" aria-label="カイロスロケットの飛行を再現したCG"></video>
+  <div class="head"><h1>カイロス4号機 打ち上げ中継</h1><p class="note">映像は予定の再現CG。<br>実際の飛行ではありません。</p></div>
+  <div class="foot">
+    <div class="count"><div class="t" id="t" role="timer">1月22日</div><p class="date"><span id="cap">打ち上げ予定</span><b>2027年1月22日（金）15:00〜15:20</b></p></div>
+    <div class="seq" id="seq"><button id="play" type="button">再生</button></div>
+  </div>
+</header>
+<main class="info">
+  <section><h2>中継を見る</h2><p id="live">YouTubeでの中継を準備しています。配信のURLは、決まりしだいここに載せます。</p><p>打ち上げは天候などで延期されることがあります。最新の日時は<a href="https://www.space-one.co.jp/news/">スペースワンのお知らせ</a>で確認してください。</p></section>
+  <section><h2>中継の内容</h2><p>和歌山県串本町から、スペースポート紀伊を飛び立つロケットをカメラで追います。</p><p>ロケットが見えなくなったあとは、予定の飛行を再現したCGに切り替え、いまどの段階かを伝えます。</p></section>
+  <section><h2>飛行の時刻</h2><p>上の時刻は、打ち上げからの時間です。4号機の計画が公表されるまで、3号機の計画値を載せています。フェアリング分離だけは2号機の実績です。</p></section>
+</main>
+<footer><p>Kushimotokoza Space Live System。開発中の中継システムの案内です。スペースワン株式会社や学校の公式ページではありません。</p><p>機体CGの形はスペースワンの公開図を参考にし、飛行経路、機体の内部、衛星は想定で描いています。地球の画像は国土地理院「全国最新写真（シームレス）」を加工したものと、NASA Blue Marble、夜間光を使っています。</p></footer>
+<script>
+{
+const LAUNCH = Date.parse('2027-01-22T15:00:00+09:00'), END = Date.parse('2027-01-22T15:20:00+09:00');
+const STREAM = ''; // 配信の URL が決まったら入れる
+const SCENES = [['第1段分離', '2:20', 0], ['フェアリング分離', '2:38', 9], ['第2段分離', '4:39', 17], ['第3段分離', '7:50', 24], ['衛星分離', '53:53', 31]];
+const $ = (i) => document.getElementById(i), v = $('v'), play = $('play');
+const buttons = SCENES.map(([name, time, at]) => { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; s.textContent = `打ち上げ後 ${time}`; b.append(name, s); b.onclick = () => { v.currentTime = at + 0.05; start(); }; play.before(b); return b; });
+const start = () => v.play().catch(() => {}), label = () => { play.textContent = v.paused ? '再生' : '停止'; };
+play.onclick = () => (v.paused ? start() : v.pause()); v.onplay = v.onpause = label;
+v.ontimeupdate = v.onseeked = () => { const i = SCENES.findLastIndex((s) => v.currentTime >= s[2]); buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+if (STREAM) { const a = document.createElement('a'); a.href = STREAM; a.textContent = 'YouTubeで中継を見る'; $('live').replaceChildren(a); }
+const p = (n) => String(n).padStart(2, '0');
+function tick() {
+  const now = Date.now(), s = Math.ceil((LAUNCH - now) / 1000), t = $('t');
+  if (s <= 0) { t.textContent = now < END ? '予定時刻です' : '予定時刻を過ぎました'; $('cap').textContent = now < END ? '打ち上げの時間帯' : '結果は公式のお知らせで確認'; return; }
+  const parts = [[Math.floor(s / 86400), '日'], [p(Math.floor(s / 3600) % 24), '時間'], [p(Math.floor(s / 60) % 60), '分'], [p(s % 60), '秒']]; if (s < 86400) parts.shift();
+  t.replaceChildren(...parts.map(([n, u]) => { const e = document.createElement('span'), m = document.createElement('small'); m.textContent = u; e.append(n, m); return e; }));
+  $('cap').textContent = '打ち上げ予定まで';
+}
+tick(); setInterval(tick, 1000);
+}
+</script>
+</body></html>
