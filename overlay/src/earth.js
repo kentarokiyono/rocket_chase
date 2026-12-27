@@ -77,17 +77,17 @@ void main(){
     vec2 e = smoothstep(vec2(0.), vec2(.04), luv) * smoothstep(vec2(0.), vec2(.04), 1.0-luv);
     float land = mix(lw, ll2, e.x*e.y);
     float relief = fbm(n*260.0);
-    vec3 sea = vec3(.010,.055,.125), ground = mix(vec3(.06,.12,.05), vec3(.22,.20,.12), relief);
+    vec3 sea = vec3(.004,.020,.045), ground = mix(vec3(.035,.055,.06), vec3(.10,.11,.11), relief);
     vec3 s = mix(sea, ground, smoothstep(.3,.7,land));
     float sd = max(dot(n, sun), 0.0);
     vec3 v = -rd, hv = normalize(v + sun);
     s += (1.0-land) * vec3(.9,.75,.55) * pow(max(dot(n,hv),0.0), 60.0) * .5;
     float cl = smoothstep(.52,.74, fbm(n*vec3(22.,22.,34.)) * .72 + fbm(n*150.0) * .30);
-    s = mix(s, vec3(.86,.89,.92), cl*.85*smoothstep(4.0,30.0,h));
+    s = mix(s, vec3(.62,.68,.74), cl*.5*smoothstep(4.0,30.0,h));
     float lit = smoothstep(-.10,.5,dot(n,sun));
     s *= .10 + 1.25*lit;
     float haze = 1.0 - exp(-t/(500.0 + h*4.0) );
-    vec3 hz = vec3(.33,.55,.82) * (.05 + lit);
+    vec3 hz = vec3(.13,.27,.46) * (.05 + lit);
     col = mix(s, hz, clamp(haze*.45 + pow(1.0-max(dot(n,v),0.0), 5.0)*.4, 0.0, 1.0));
   } else {
     float a = tang - R;

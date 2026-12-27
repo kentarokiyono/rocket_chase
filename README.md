@@ -64,12 +64,12 @@ pytest
 
 ## 配信画面（overlay/）
 
-カメラ映像に重ねる画面。ロケットを6秒以上見失うと、予定の飛行を再現したCGに切り替わる。
+カメラ映像に重ねる画面。時計、飛行の進み、次の出来事だけを出す。ロケットを6秒以上見失うと、予定の飛行を再現したCGに切り替わる。
 
 - `overlay/broadcast.html` を OBS のブラウザソース（1920x1080）で開く。いまは記録 `overlay/log.js` を再生する。追尾プログラムとの直結は未実装。
 - キー操作: `C` CG、`V` カメラ、`スペース` 自動、`A` 飛行中断（CGを出さず時計を止める。もう一度押すと解除）。
 - 飛行中断は自動で判定できない。**中断したら必ず `A` を押す。** 押さないと、予定どおり飛んでいるCGが流れる。
-- 時刻は3号機の計画値（フェアリング分離だけは2号機の実績）。高度・速度・経路・機体の細部は想定。4号機の計画が公表されたら `overlay/src/flight.js` を直す。
+- 時刻は3号機の計画値（フェアリング分離だけは2号機の実績）。経路・機体の細部は想定。高度と速度も想定のため、ふだんは出さない（URL に `?numbers=1` を付けると出る）。4号機の計画が公表されたら `overlay/src/flight.js` を直す。
 
 ```sh
 cd overlay && npm install && npm run build   # 画面を変えたとき。文言を変えたら先に ./fonts.sh
@@ -83,4 +83,4 @@ python -m kairos_tracker.sim.export --scenario clouds --frames demo/edit.json
 node demo/record.mjs out/demo.mp4
 ```
 
-地図は Natural Earth（パブリックドメイン）、書体は Barlow と Noto Sans CJK JP（いずれも SIL OFL）。
+地図は Natural Earth（パブリックドメイン）、書体は Saira と Noto Sans CJK JP（いずれも SIL OFL）。

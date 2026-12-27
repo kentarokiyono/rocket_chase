@@ -95,7 +95,7 @@ export class RocketView {
     const cam = this.camera, dist = (size / 2) / Math.tan((cam.fov * Math.PI) / 360) / (inset ? 0.9 : 1);
     cam.position.set(Math.cos(a) * Math.cos(tilt), Math.sin(tilt), Math.sin(a) * Math.cos(tilt)).multiplyScalar(dist);
     cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.aspect = width / height;
-    if (inset) cam.clearViewOffset(); else cam.setViewOffset(width, height, width * 0.07, height * 0.09, width, height);
+    if (inset) cam.clearViewOffset(); else cam.setViewOffset(width, height, 0, height * 0.06, width, height);
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
     renderer.setViewport(x, y, width, height); renderer.setScissor(x, y, width, height); renderer.setScissorTest(true);
     renderer.autoClear = false; renderer.clear();

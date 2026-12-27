@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 // 雲台の概略3D。寸法mm、x=右 y=前 z=上。設計モデルの主要寸法に合わせ、カメラは 4K USB 機に置き換えた。
 const M = (color, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const cream = M(0xe9e6df), orange = M(0xe4642b, 0.5), dark = M(0x26282b, 0.5), grey = M(0x54575c, 0.45, 0.5), alu = M(0xb9bdc2, 0.35, 0.7),
+const cream = M(0xe6e8ea, 0.5), orange = M(0xb9bfc6, 0.45, 0.2), dark = M(0x1b1e22, 0.45), grey = M(0x4a4f56, 0.4, 0.5), alu = M(0xb9bdc2, 0.35, 0.7),
   box = M(0x4a5058), red = M(0xd3201f, 0.4), yellow = M(0xf0b429), steel = M(0xc9ccd0, 0.25, 0.9), glass = M(0x27477a, 0.05, 0.4);
 const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
 const B = (w, d, h, r = 4) => new RoundedBoxGeometry(w, d, h, 4, r);
@@ -20,19 +20,17 @@ export class RigView {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     this.gl.setPixelRatio(1); this.gl.setSize(width * scale, height * scale, false);
     this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = THREE.PCFSoftShadowMap; this.gl.toneMapping = THREE.ACESFilmicToneMapping;
-    const sc = (this.scene = new THREE.Scene()); sc.background = new THREE.Color(0x9fc0da); sc.fog = new THREE.Fog(0xb9d2e4, 9000, 60000);
-    this.cam = new THREE.PerspectiveCamera(30, width / height, 10, 90000); this.cam.up.set(0, 0, 1);
-    const sun = new THREE.DirectionalLight(0xffe7c8, 3.6); // 打ち上げ時の太陽: 方位226° 仰角21°
-    sun.position.set(-1343, -1297, 1100); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4;
-    Object.assign(sun.shadow.camera, { left: -900, right: 900, top: 900, bottom: -900, near: 100, far: 5000 }); sc.add(sun, new THREE.HemisphereLight(0xcfe3f5, 0x8a8578, 1.7));
-    // 屋上
-    const floorZ = -956; add(sc, new THREE.BoxGeometry(9000, 9000, 60), M(0xa9a59b, 0.95), 0, 0, floorZ - 30);
-    for (let i = -4; i <= 4; i++) { add(sc, new THREE.BoxGeometry(9000, 9, 3), M(0x8f8b82, 1), 0, i * 1000, floorZ); add(sc, new THREE.BoxGeometry(9, 9000, 3), M(0x8f8b82, 1), i * 1000, 0, floorZ); }
-    add(sc, new THREE.BoxGeometry(9000, 180, 420), M(0xc4c0b6, 0.9), 0, 4500, floorZ + 210); add(sc, new THREE.BoxGeometry(180, 9000, 420), M(0xc4c0b6, 0.9), 4500, 0, floorZ + 210);
-    const hill = new THREE.Shape(); hill.moveTo(-60000, -9000);
-    for (let i = 0; i <= 160; i++) { const x = -60000 + 750 * i; hill.lineTo(x, 250 * Math.sin(i * 0.31) + 330 * Math.sin(i * 0.13 + 1) + 150 * Math.sin(i * 0.77)); }
-    hill.lineTo(60000, -9000);
-    for (const [r, c, s] of [[52000, 0x7f9aa6, 1.5], [38000, 0x5f7d6c, 1]]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(hill), new THREE.MeshBasicMaterial({ color: c, fog: false })); m.rotation.set(Math.PI / 2, 0, 0); const h = new THREE.Group(); m.position.y = r; m.scale.y = s; h.rotation.z = -0.84; h.add(m); sc.add(h); }
+    const sc = (this.scene = new THREE.Scene()), BG = 0x05080c; sc.background = new THREE.Color(BG); sc.fog = new THREE.Fog(BG, 1700, 4200);
+    this.cam = new THREE.PerspectiveCamera(30, width / height, 10, 9000); this.cam.up.set(0, 0, 1);
+    const key = new THREE.DirectionalLight(0xffffff, 3.2), back = new THREE.DirectionalLight(0xbfd8ff, 2.6); key.position.set(-1500, -500, 1500); back.position.set(900, 1400, 700);
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; Object.assign(key.shadow.camera, { left: -600, right: 600, top: 600, bottom: -600, near: 100, far: 4000 });
+    sc.add(key, back, new THREE.HemisphereLight(0xdfe9f5, 0x20262e, 0.9));
+    // 方位の目盛り。10度ごとの線と、いま向いている方位の印
+    const seg = [], RAD = Math.PI / 180, Z = -110;
+    for (let d = 0; d < 360; d += 5) { const r0 = 250, r1 = d % 90 ? (d % 10 ? 257 : 264) : 278; seg.push(r0 * Math.sin(d * RAD), r0 * Math.cos(d * RAD), Z, r1 * Math.sin(d * RAD), r1 * Math.cos(d * RAD), Z); }
+    const lm = (o) => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const ticks = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(seg, 3)); sc.add(new THREE.LineSegments(ticks, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, fog: false })));
+    const ringMesh = new THREE.Mesh(new THREE.RingGeometry(249.4, 250.6, 180), lm(0.55)); ringMesh.position.z = Z; sc.add(ringMesh);
 
     const fix = new THREE.Group(); sc.add(fix);
     add(fix, cz(38, 8), dark, 0, 0, -62); add(fix, cz(15, 266), dark, 0, 0, -197); add(fix, cz(36, 42), dark, 0, 0, -149);
@@ -62,15 +60,15 @@ export class RigView {
     add(tilt, B(46, 40, 46, 3), dark, 0, -32, -14); add(tilt, cy(16, 12), steel, 0, -6, -14); add(tilt, cy(19, 30), dark, 0, 14, -14); add(tilt, cy(21.5, 9), grey, 0, 32, -14); add(tilt, cy(20, 34), dark, 0, 53, -14); add(tilt, cy(23, 12), dark, 0, 76, -14);
     add(tilt, cy(18.5, 1.5), glass, 0, 82.2, -14); add(tilt, B(22, 50, 6, 2), alu, 0, 2, -36);
     add(tilt, B(26, 24, 28, 3), grey, -50, 32, -24); add(tilt, cy(9, 14), dark, -50, 50, -23); add(tilt, cy(6.5, 1), glass, -50, 57.4, -23);
-    // 望遠の視野
-    const L = 5200, w = L * Math.tan((3.2 * Math.PI) / 180), beam = new THREE.CylinderGeometry(w * 1.15, 14, L, 4, 1, true).rotateY(Math.PI / 4); beam.translate(0, L / 2 + 84, 0);
-    this.beam = new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, fog: false })); this.beam.position.z = -14; tilt.add(this.beam);
+    // 望遠の向き
+    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 4000, 12).translate(0, 2084, 0), new THREE.MeshBasicMaterial({ color: 0xff7a3d, fog: false })); this.beam.position.z = -14; tilt.add(this.beam);
+    const mark = new THREE.Mesh(new THREE.CircleGeometry(7, 32), new THREE.MeshBasicMaterial({ color: 0xff7a3d, fog: false, side: THREE.DoubleSide })); mark.position.set(0, 250, -109); pan.add(mark);
   }
 
   render(az, el, state, t) {
     this.pan.rotation.z = (-az * Math.PI) / 180; this.tilt.rotation.x = (el * Math.PI) / 180;
     this.led.material.color.set({ TRACK: 0x35d06a, COAST: 0xffb020 }[state] ?? 0xd0d8e0);
-    const a = -2.02 + 0.22 * Math.sin(t * 0.03), r = 1480;
-    this.cam.position.set(r * Math.cos(a), r * Math.sin(a), 330); this.cam.lookAt(20, 20, 30); this.gl.render(this.scene, this.cam);
+    const a = -2.02 + 0.22 * Math.sin(t * 0.03), r = 1620;
+    this.cam.position.set(r * Math.cos(a), r * Math.sin(a), 520); this.cam.lookAt(0, 0, -60); this.gl.render(this.scene, this.cam);
   }
 }

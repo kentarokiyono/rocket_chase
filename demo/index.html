@@ -2,13 +2,11 @@
 <html lang="ja"><meta charset="utf-8"><title>自動追尾デモ</title>
 <link rel="stylesheet" href="/overlay/dist/demo.css">
 <div id="panels">
-  <h2 style="left:24px;top:22px">配信画面</h2><h2 style="left:1296px;top:22px">雲台の動き</h2>
-  <h2 style="left:24px;top:778px">望遠カメラ（追尾の判定）</h2><h2 style="left:489px;top:778px">広角カメラ（見失ったとき用）</h2>
-  <div id="rig"><canvas></canvas><div class="read"><span><i>方位</i><b id="az"></b>°</span><span><i>仰角</i><b id="el"></b>°</span><span><i>速さ</i><b id="rate"></b>°/秒</span></div></div>
-  <canvas id="tele" width="882" height="496"></canvas><canvas id="wide" width="882" height="496"></canvas>
-  <div id="info"><div id="state"></div><div class="err">画面中央からのずれ <b id="err"></b>°</div>
-    <span class="key" style="left:64px;--c:#ff7a3d">仰角</span><span class="key" style="left:154px;--c:#6db7ff">左右の回転（射点から）</span><span class="key" style="left:392px;--c:#ffb020">見失っていた区間</span>
-    <canvas id="chart" width="1413" height="303"></canvas></div>
+  <div id="rig"><canvas></canvas><div class="read"><div>方位<b><span id="az"></span>°</b></div><div>仰角<b><span id="el"></span>°</b></div></div></div>
+  <canvas id="tele" width="854" height="480"></canvas><canvas id="wide" width="854" height="480"></canvas>
+  <div class="cap" style="left:54px">望遠</div><div class="cap" style="left:521px">広角</div>
+  <div id="state"></div><div id="errcap">中央からのずれ</div><div id="err"></div>
+  <canvas id="chart" width="1812" height="336"></canvas>
 </div>
 <div id="main"><canvas id="feed" width="1280" height="720"></canvas><div id="screen"></div></div><div id="speed" hidden></div>
 <script src="/out/demo/log.js"></script><script src="/overlay/dist/demo.js"></script></html>
