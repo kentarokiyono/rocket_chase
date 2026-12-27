@@ -11,7 +11,7 @@ export class Hud {
   constructor(root, { numbers = false } = {}) {
     this.root = root; this.numbers = numbers; this.$ = (s) => root.querySelector(s);
     root.innerHTML = `
-      <div class="mission"></div><div class="tag"></div><dl class="info"></dl><div class="notice"></div>
+      <img class="logo" alt=""><div class="mission"></div><div class="tag"></div><dl class="info"></dl><div class="notice"></div>
       <canvas class="globe" width="600" height="600"></canvas>
       <div class="clock"><time></time><span class="num"></span></div>
       <div class="next"><span></span><b></b></div>
@@ -24,11 +24,12 @@ export class Hud {
   setPlan(plan) {
     const $ = this.$, el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; }, s = plan.show;
     this.plan = plan; this.events = plan.events.filter((e) => e.on);
+    const logo = Boolean(plan.logo && s.logo); if (logo) $('.logo').src = plan.logo; this.root.classList.toggle('with-logo', logo);
     $('.mission').textContent = plan.name; $('.notice').textContent = plan.notice;
     $('.info').replaceChildren(...plan.info.flatMap((r) => [el('dt', r.label), el('dd', r.value)]));
     this.ticks.forEach((e) => e.remove());
     this.events.forEach((e, i) => { const d = document.createElement('div'); d.className = i === 0 ? 'first' : i === this.events.length - 1 ? 'last' : ''; d.style.left = `${this.x(e.t)}px`; d.append(el('span', e.name)); $('.line').append(d); });
-    for (const [q, on] of [['.mission', s.name], ['.info', plan.info.length], ['.clock time', s.clock], ['.event', s.event], ['.line', s.line], ['.globe', s.globe], ['.num', s.numbers || this.numbers]]) $(q).classList.toggle('off', !on);
+    for (const [q, on] of [['.logo', logo], ['.mission', s.name], ['.info', plan.info.length], ['.clock time', s.clock], ['.event', s.event], ['.line', s.line], ['.globe', s.globe], ['.num', s.numbers || this.numbers]]) $(q).classList.toggle('off', !on);
   }
   get ticks() { return [...this.root.querySelectorAll('.line>div')]; }
 

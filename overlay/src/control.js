@@ -6,7 +6,7 @@ import { SHOW, formatTime, freshLive, launchLabel, liftoffAt, missionTime, resol
 import './control.css';
 
 const $ = (s) => document.querySelector(s), form = $('#form');
-let seen = 0, onAir = 'camera', draft, plan, shown, dirty = false;
+let logo = '', seen = 0, onAir = 'camera', draft, plan, shown, dirty = false;
 const store = new Store((b) => { seen = Date.now(); onAir = b.view; });
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const field = (name, o = {}) => el('input', { name, ...o });
@@ -26,13 +26,14 @@ $('#when').append(new Option('いま', 'now'), new Option('打ち上げ前', '-6
 
 const F = form.elements;
 function fill(c) {
+  logo = c.logo; $('#logo').value = '';
   F.mode.value = c.mode; for (const k of ['name', 'launch', 'notice']) F[k].value = c[k];
   c.events.forEach((e, i) => { for (const k of ['time', 'name', 'note']) F[`e${i}.${k}`].value = e[k]; F[`e${i}.on`].checked = e.on; });
   c.info.forEach((r, i) => { F[`i${i}.label`].value = r.label; F[`i${i}.value`].value = r.value; F[`i${i}.on`].checked = r.on; });
   for (const k of Object.keys(SHOW)) F[`s.${k}`].checked = c.show[k];
 }
 const read = () => ({
-  mode: F.mode.value, name: F.name.value, launch: F.launch.value, notice: F.notice.value,
+  mode: F.mode.value, name: F.name.value, launch: F.launch.value, notice: F.notice.value, logo,
   events: EVENTS.slice(1).map((_, i) => ({ time: F[`e${i}.time`].value, name: F[`e${i}.name`].value, note: F[`e${i}.note`].value, on: F[`e${i}.on`].checked })),
   info: [0, 1, 2, 3].map((i) => ({ label: F[`i${i}.label`].value, value: F[`i${i}.value`].value, on: F[`i${i}.on`].checked })),
   show: Object.fromEntries(Object.keys(SHOW).map((k) => [k, F[`s.${k}`].checked])),
@@ -43,10 +44,20 @@ function check() {
   draft = read(); shown = resolve(draft); const bad = Object.keys(shown.errors).length > 0;
   dirty = JSON.stringify(draft) !== JSON.stringify(store.state.cfg);
   for (const e of document.querySelectorAll('[data-err]')) e.textContent = shown.errors[e.dataset.err] ?? '';
-  $('#apply').disabled = bad || !dirty; $('#revert').disabled = !dirty; $('#dirty').textContent = bad ? '入力に誤りがある' : dirty ? '未反映の変更がある' : '反映済み';
+  $('#apply').disabled = bad || !dirty; $('#revert').disabled = !dirty; $('#nologo').disabled = !logo; $('#dirty').textContent = bad ? '入力に誤りがある' : dirty ? '未反映の変更がある' : '反映済み';
   if (!bad) hud.setPlan(shown);
 }
 form.addEventListener('input', check);
+// 縦横224px以内に縮めて設定と一緒に保存する
+$('#logo').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); $('#logoerr').textContent = '';
+  try {
+    im.src = url; await im.decode(); const w = im.naturalWidth || 224, h = im.naturalHeight || 224, k = 224 / Math.max(w, h), c = el('canvas', { width: Math.max(Math.round(w * k), 1), height: Math.max(Math.round(h * k), 1) });
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); logo = c.toDataURL('image/png');
+  } catch { $('#logoerr').textContent = 'この画像は読み込めない'; e.target.value = ''; }
+  URL.revokeObjectURL(url); check();
+};
+$('#nologo').onclick = () => { logo = ''; $('#logo').value = ''; $('#logoerr').textContent = ''; check(); };
 $('#revert').onclick = () => { fill(store.state.cfg); check(); };
 form.onsubmit = (e) => {
   e.preventDefault(); check(); if ($('#apply').disabled) return;

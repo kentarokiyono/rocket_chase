@@ -20,6 +20,11 @@ assert(await k.evaluate(() => { const s = document.querySelector('.stage').getBo
 assert.equal(await k.textContent('#preview .mission'), '試験号機<b>', '確認用の画面には出る'); assert.equal(await text('.mission'), 'カイロス4号機'); assert.equal(await k.textContent('#dirty'), '未反映の変更がある');
 await k.click('#apply'); await wait(o, () => document.querySelector('.mission').textContent === '試験号機<b>'); assert.equal(await text('.notice'), '強風のため延期'); assert.equal(await text('.info'), '搭載衛星衛星5機');
 assert.equal(await o.locator('.line>div').count(), 5); assert.equal(await o.locator('.line>div').nth(1).textContent(), '一段目の分離'); assert(await o.locator('.globe').isHidden()); assert.equal(await k.textContent('#dirty'), '反映済み');
+// 校章: 画像を選んで反映すると出る。壊れた画像は受け付けない
+const svg = (s) => ({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(s) }); assert(await o.locator('.logo').isHidden());
+await k.setInputFiles('#logo', svg('<svg')); await wait(k, () => document.querySelector('#logoerr').textContent !== ''); assert.equal(await k.textContent('#dirty'), '反映済み');
+await k.setInputFiles('#logo', svg('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#fff"/></svg>')); await wait(k, () => !document.querySelector('#apply').disabled); await k.click('#apply');
+await o.locator('.logo').waitFor({ state: 'visible' }); assert.deepEqual(await o.evaluate(async () => { const i = document.querySelector('.logo'); await i.decode(); return [i.naturalWidth, i.naturalHeight]; }), [224, 112]);
 // 誤った時刻は反映できない
 await k.fill('[name="e2.time"]', '1:00'); assert(await k.isDisabled('#apply')); assert.match(await k.textContent('[data-err=event2]'), /より後/); await k.click('#revert'); assert.equal(await k.inputValue('[name="e2.time"]'), '');
 // 本番: 予定時刻で止まり、確認すると進む
@@ -32,7 +37,7 @@ await k.click('[data-view=cg]'); await wait(o, () => document.querySelector('.hu
 await k.click('#abort'); await wait(o, () => document.querySelector('.next b').textContent === '飛行中断' && document.querySelector('.hud').dataset.view === 'camera');
 await k.click('#abort'); await o.waitForTimeout(500); assert.equal(await text('.next b'), '飛行中断', '解除は2回押す');
 // 開き直しても続きから
-await o.reload(); await wait(o, () => document.querySelector('.next b')?.textContent === '飛行中断'); assert.equal(await text('.mission'), '試験号機<b>'); await k.reload(); assert.equal(await k.inputValue('[name=notice]'), '強風のため延期');
+await o.reload(); await o.locator('.logo').waitFor({ state: 'visible' }); await wait(o, () => document.querySelector('.next b')?.textContent === '飛行中断'); assert.equal(await text('.mission'), '試験号機<b>'); await k.reload(); assert.equal(await k.inputValue('[name=notice]'), '強風のため延期');
 await k.selectOption('#when', 'e3'); await k.waitForTimeout(500); await k.screenshot({ path: `${out}/control.png`, fullPage: true }); await k.setViewportSize({ width: 400, height: 900 }); await k.waitForTimeout(400); assert(await k.evaluate(() => document.documentElement.scrollWidth <= 400), '細いドックでも横にはみ出さない'); await k.screenshot({ path: `${out}/control_dock.png`, fullPage: true });
 await o.setViewportSize({ width: 1280, height: 720 }); await k.waitForTimeout(3200); await k.click('#abort'); await k.click('#abort'); await wait(o, () => document.querySelector('.next b').textContent !== '飛行中断'); await o.waitForTimeout(2500); await o.screenshot({ path: `${out}/control_air.png` });
 await b.close(); assert.deepEqual(err, []); console.log('OK');

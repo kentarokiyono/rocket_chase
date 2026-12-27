@@ -15,6 +15,7 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; min-hei
 input::placeholder { color: #ffffff8c; }
 form { min-width: 0; } fieldset { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; } legend { padding: 0; margin-bottom: 8px; font-size: 20px; font-weight: 300; }
 .field { display: block; margin-top: 12px; } .field input { display: block; width: 100%; margin-top: 4px; }
+.file { display: flex; gap: 8px; } .file input { flex: 1; min-width: 0; } .file button { white-space: nowrap; }
 .pair label, #show label { display: block; padding: 6px 0; } em { font-style: normal; color: var(--go); } em:empty { display: none; }
 .item { display: grid; grid-template-columns: 20px 76px minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-bottom: 14px; } .item input:not([type]) { width: 100%; min-width: 0; }
 .item [name$='note'], .item em { grid-column: 2 / -1; } .info-row { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 2fr); margin-bottom: 8px; }
