@@ -81,7 +81,7 @@ def _summarise(sc: Scenario, rows: list[dict], events) -> Result:
 
 
 def simulate(sc: Scenario, cfg: Config = Config(), video: str | None = None, csv_path: str | None = None,
-             duration: float | None = None, on_step=None) -> Result:
+             duration: float | None = None, on_step=None, on_frame=None) -> Result:
     rng = np.random.default_rng(sc.seed + 100)
     scene = Scene(sc, cfg.site)
     tracker = Tracker(cfg)
@@ -111,6 +111,8 @@ def simulate(sc: Scenario, cfg: Config = Config(), video: str | None = None, csv
             rows.append(row)
             if writer:
                 writer.add(frame, tracker, row, scene.flight_time(t_exp))
+            if on_frame:
+                on_frame(frame, tracker, row, scene.flight_time(t_exp))
         if on_step:
             on_step(t, tracker, gimbal)
         gimbal.set_rate(*tracker.command(t, *gimbal.position()))

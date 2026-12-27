@@ -20,6 +20,7 @@ class Scene:
         self.rng = np.random.default_rng(sc.seed)
         self._noise: dict[tuple[int, int], np.ndarray] = {}
         self.wind = np.array([9.0, -4.0, 0.0])
+        self.smooth = False  # 表示用。噴煙の輪郭をなめらかに描く
 
     # --- 真値 ---
     def flight_time(self, t: float) -> float:
@@ -98,7 +99,9 @@ class Scene:
         wpx = np.degrees(width / dist) / cam.deg_per_px
         mask = np.zeros(img.shape, np.uint8)
         lim = 4 * cam.width
-        for i in range(len(born) - 1):
+        if self.smooth:
+            self._smooth_plume(mask, px, wpx, opacity, lim)
+        for i in range(0 if self.smooth else len(born) - 1):
             a, b = px[i], px[i + 1]
             if not (np.all(np.isfinite([a, b])) and np.abs([a, b]).max() < lim):
                 continue
@@ -111,6 +114,18 @@ class Scene:
             part = np.s_[y0 : y + h + 5, x0 : x + w + 5]
             m = cv2.GaussianBlur(mask[part], (0, 0), 1.2).astype(np.float32) / 255
             img[part] += (PLUME - img[part]) * m
+
+    @staticmethod
+    def _smooth_plume(mask, px, wpx, opacity, lim) -> None:
+        if len(px) < 2:
+            return
+        d = np.gradient(px, axis=0)
+        n = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+        left, right = px + n * wpx[:, None] / 2, px - n * wpx[:, None] / 2
+        for i in range(len(px) - 1):
+            q = np.array([left[i], left[i + 1], right[i + 1], right[i]])
+            if np.isfinite(q).all() and np.abs(q).max() < lim:
+                cv2.fillPoly(mask, [np.round(q * 8).astype(np.int32)], int(235 * opacity[i + 1]), cv2.LINE_8, 3)
 
     @staticmethod
     def _spot(img, x, y, sigma, amp) -> None:
