@@ -60,8 +60,6 @@ export function groundPoint(dKm, heading = HEADING) {
   return [((lon / rad + 540) % 360) - 180, lat / rad];
 }
 
-export const nextEvent = (t) => EVENTS.find((e) => e.t > t);
-export const lastEvent = (t) => EVENTS.filter((e) => e.t <= t).pop();
 export function clock(t) {
   const s = Math.floor(Math.abs(t < 0 ? -Math.ceil(-t) : t)), p = (x) => String(x).padStart(2, '0');
   const m = Math.floor(s / 60);

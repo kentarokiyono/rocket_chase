@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Hud } from './hud.js';
+import { toReference } from './mission.js';
 import { RocketView } from './rocket.js';
 import './style.css';
 
@@ -19,6 +20,6 @@ export class Screen {
     const level = opts.level ?? (view === 'cg' ? 1 : 0);
     this.hud.update(t, view, { ...opts, level });
     this.canvas.style.opacity = level;
-    if (level > 0) this.rocket.render(t);
+    if (level > 0) this.rocket.render(toReference(this.hud.plan.events, t));
   }
 }

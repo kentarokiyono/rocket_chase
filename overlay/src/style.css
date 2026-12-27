@@ -10,6 +10,9 @@
 .hud, .hud * { box-sizing: border-box; margin: 0; } .hud > * { position: absolute; white-space: nowrap; }
 .mission { left: 48px; top: 36px; font-size: 18px; line-height: 1; }
 .tag { right: 48px; top: 36px; font-size: 16px; line-height: 1.1; }
+.hud .off { display: none; }
+.info { left: 48px; top: 70px; display: grid; grid-template-columns: auto auto; gap: 9px 14px; font-size: 15px; line-height: 1; } .info dt { opacity: .72; }
+.notice { left: 48px; bottom: 206px; font-size: 24px; line-height: 1; }
 .hud .globe { right: 48px; top: 84px; width: 190px; height: 190px; }
 .clock { left: 45px; bottom: 82px; }
 .clock time { display: block; font-size: 84px; line-height: .8; font-weight: 200; }

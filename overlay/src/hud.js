@@ -1,42 +1,55 @@
 import { geoOrthographic, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import land110 from 'world-atlas/land-110m.json';
-import { EVENTS, clock, downrange, groundPoint, lastEvent, motion, nextEvent } from './flight.js';
+import { clock, downrange, groundPoint, motion } from './flight.js';
+import { blank, resolve, toReference } from './mission.js';
 
-const LAND = feature(land110, land110.objects.land), W = 1184, N = EVENTS.length - 1;
-// 横軸は出来事ごとに等間隔
-const xAt = (t) => { if (t <= 0) return 0; const i = EVENTS.findIndex((e) => e.t > t); return i < 0 ? W : (W / N) * (i - 1 + (t - EVENTS[i - 1].t) / (EVENTS[i].t - EVENTS[i - 1].t)); };
-const SHOW = 8; // 出来事の名前を大きく出す秒数
+const LAND = feature(land110, land110.objects.land), W = 1184;
+const HOLD = 8; // 出来事の名前を大きく出す秒数
 
 export class Hud {
   constructor(root, { numbers = false } = {}) {
-    this.root = root; this.numbers = numbers;
+    this.root = root; this.numbers = numbers; this.$ = (s) => root.querySelector(s);
     root.innerHTML = `
-      <div class="mission">カイロス4号機</div><div class="tag"></div>
+      <div class="mission"></div><div class="tag"></div><dl class="info"></dl><div class="notice"></div>
       <canvas class="globe" width="600" height="600"></canvas>
       <div class="clock"><time></time><span class="num"></span></div>
       <div class="next"><span></span><b></b></div>
       <div class="event"><b></b><span></span></div>
-      <div class="line"><i class="done"></i><i class="now"></i>
-        ${EVENTS.map((e, i) => `<div class="${i === 0 ? 'first' : i === N ? 'last' : ''}" style="left:${xAt(e.t)}px"><span>${e.name.replace(' ', '')}</span></div>`).join('')}</div>`;
-    this.$ = (s) => root.querySelector(s); this.ticks = [...root.querySelectorAll('.line>div')];
+      <div class="line"><i class="done"></i><i class="now"></i></div>`;
+    this.setPlan(resolve(blank()));
   }
 
-  update(t, view, { cameraTag = '', aborted = null, level = view === 'cg' ? 1 : 0 } = {}) {
-    const now = aborted ?? t, $ = this.$, n = nextEvent(now), l = lastEvent(now), age = l ? now - l.t : 99, fresh = aborted === null && age < SHOW;
+  // 入力された文字は textContent で入れる
+  setPlan(plan) {
+    const $ = this.$, el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; }, s = plan.show;
+    this.plan = plan; this.events = plan.events.filter((e) => e.on);
+    $('.mission').textContent = plan.name; $('.notice').textContent = plan.notice;
+    $('.info').replaceChildren(...plan.info.flatMap((r) => [el('dt', r.label), el('dd', r.value)]));
+    this.ticks.forEach((e) => e.remove());
+    this.events.forEach((e, i) => { const d = document.createElement('div'); d.className = i === 0 ? 'first' : i === this.events.length - 1 ? 'last' : ''; d.style.left = `${this.x(e.t)}px`; d.append(el('span', e.name)); $('.line').append(d); });
+    for (const [q, on] of [['.mission', s.name], ['.info', plan.info.length], ['.clock time', s.clock], ['.event', s.event], ['.line', s.line], ['.globe', s.globe], ['.num', s.numbers || this.numbers]]) $(q).classList.toggle('off', !on);
+  }
+  get ticks() { return [...this.root.querySelectorAll('.line>div')]; }
+
+  // 横軸は出来事ごとに等間隔
+  x(t) { const v = this.events, i = v.findIndex((e) => e.t > t); if (t <= 0) return 0; return i < 0 ? W : (W / (v.length - 1)) * (i - 1 + (t - v[i - 1].t) / (v[i].t - v[i - 1].t)); }
+
+  update(t, view, { cameraTag = '', aborted = null, waiting = false, launch = '', level = view === 'cg' ? 1 : 0 } = {}) {
+    const now = aborted ?? t, $ = this.$, n = this.events.find((e) => e.t > now), l = this.events.filter((e) => e.t <= now).pop(), age = l ? now - l.t : 99, fresh = aborted === null && age < HOLD, ref = toReference(this.plan.events, now);
     this.root.dataset.view = view;
     $('.tag').textContent = view === 'cg' ? '予定の再現CG。実際の飛行データではありません' : cameraTag;
-    $('time').textContent = clock(now);
-    $('.done').style.width = $('.now').style.left = `${xAt(now)}px`;
-    this.ticks.forEach((e, i) => e.classList.toggle('on', EVENTS[i].t <= now));
+    $('time').textContent = waiting ? 'T−00:00' : clock(now);
+    $('.done').style.width = $('.now').style.left = `${this.x(now)}px`;
+    this.ticks.forEach((e, i) => e.classList.toggle('on', this.events[i].t <= now));
     const left = n ? Math.ceil(n.t - now) : 0;
-    $('.next span').textContent = aborted !== null ? '' : n ? `${n.name.replace(' ', '')}まで` : '';
-    $('.next b').textContent = aborted !== null ? '飛行中断' : !n ? '' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-    $('.next').style.opacity = fresh ? 0 : Math.min(l ? (age - SHOW) / 0.5 : 1, 1);
-    $('.event').style.opacity = fresh ? Math.min(age / 0.6, 1, (SHOW - age) / 0.5) : 0;
-    if (l) { $('.event b').textContent = l.name.replace(' ', ''); $('.event span').textContent = l.note; }
-    if (this.numbers) { const m = motion(now); $('.num').textContent = `想定 ${m.h < 10 ? m.h.toFixed(1) : m.h < 100 ? Math.round(m.h) : Math.round(m.h / 10) * 10} km　${m.speed.toFixed(1)} km/s`; }
-    $('.globe').style.opacity = level; if (level > 0) this.globe(now);
+    const [cap, big] = aborted !== null ? ['', '飛行中断'] : waiting ? ['', '打ち上げ確認中'] : now < 0 && launch ? ['打ち上げ予定', launch] : n ? [`${n.name}まで`, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`] : ['', ''];
+    $('.next span').textContent = cap; $('.next b').textContent = big; $('.next').classList.toggle('off', !this.plan.show.next && aborted === null && !waiting);
+    const quiet = fresh && this.plan.show.event; $('.next').style.opacity = quiet ? 0 : Math.min(l && this.plan.show.event ? (age - HOLD) / 0.5 : 1, 1);
+    $('.event').style.opacity = fresh ? Math.min(age / 0.6, 1, (HOLD - age) / 0.5) : 0;
+    if (l) { $('.event b').textContent = l.name; $('.event span').textContent = l.note; }
+    if (this.numbers || this.plan.show.numbers) { const m = motion(ref); $('.num').textContent = `想定 ${m.h < 10 ? m.h.toFixed(1) : m.h < 100 ? Math.round(m.h) : Math.round(m.h / 10) * 10} km　${m.speed.toFixed(1)} km/s`; }
+    $('.globe').style.opacity = level; if (level > 0 && this.plan.show.globe) this.globe(ref);
   }
 
   globe(t) {
