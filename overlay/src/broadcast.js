@@ -5,6 +5,7 @@ import { Screen } from './screen.js';
 import { ViewSelector } from './view.js';
 import { Store } from './store.js';
 import { hearing } from './acoustics.js';
+import { RehearsalCamera } from './rehearsal.js';
 import { LiveSound } from './sound.js';
 import { cameraTag, freshLive, launchLabel, missionTime, resolve, soundAllowed } from './mission.js';
 
@@ -13,7 +14,7 @@ const root = document.getElementById('screen'), fit = () => { const k = Math.min
 addEventListener('resize', fit);
 // res=720 で CG を粗くして負荷を下げる
 const screen = new Screen(root, q.has('res') ? Number(q.get('res')) / 720 : scale * devicePixelRatio, { numbers: q.get('numbers') === '1' });
-const store = new Store(); const sound = new LiveSound(); let hear, view = new ViewSelector(), plan, i = 0, last = -Infinity, beat = 0;
+const store = new Store(); const sound = new LiveSound(), camera = new RehearsalCamera(document.getElementById('camera')); let hear, view = new ViewSelector(), plan, i = 0, last = -Infinity, beat = 0;
 if (store.state.cfg.mode !== 'live') store.set({ live: freshLive(Date.now(), Number(q.get('t') ?? -10)) });
 store.onChange((s) => { plan = resolve(s.cfg); hear = hearing(plan.events); screen.hud.setPlan(plan); });
 const time = () => missionTime(plan, store.state.live, Date.now());
@@ -27,6 +28,7 @@ screen.ready.then(function loop() {
   view.manual = live && t < 0 ? null : s.manual; view.abortedAt = s.abortedAt;
   const v = view.update(t, tracking);
   screen.render(t, v, { aborted: s.abortedAt, level: view.level, waiting, cameraTag: cameraTag(plan), onAir: live, launch: live ? launchLabel(plan.launch, Date.now()) : '' });
+  camera.update(s.abortedAt ?? t, s.abortedAt !== null);
   sound.update(soundAllowed(plan, v) && s.abortedAt === null, hear(t), plan.volume * (live ? view.level : 1), t);
   if (performance.now() - beat > 400) { beat = performance.now(); store.beat({ view: v, sound: sound.state }); }
   requestAnimationFrame(loop);

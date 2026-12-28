@@ -82,7 +82,7 @@ cd overlay && npm install && npm run build   # 画面を変えたとき
 node overlay/test.mjs && node overlay/test_control.mjs && node overlay/test_sound.mjs   # 動作確認（Playwright が必要）
 ```
 
-公開用のページ: 視聴者向けは `site/`（映像は `node site/render.mjs`）、操作の試用版は `node overlay/preview.mjs` で `out/preview/` にできる。
+公開用のページ: 視聴者向けは `site/`（映像は `node site/render.mjs`）、操作の試用版は `python demo/camera.py`（模擬カメラ映像）のあと `node overlay/preview.mjs` で `out/preview/` にできる。
 
 デモ動画の作り方:
 
