@@ -10,9 +10,9 @@
     <section id="live">
       <div class="row" id="views"><button data-view="">自動</button><button data-view="camera">カメラ</button><button data-view="cg">CG</button></div>
       <div class="row" id="count"><button id="liftoff"></button><button id="minus">時計 −1秒</button><button id="plus">時計 +1秒</button></div>
-      <div class="row" id="replay"><button id="restart">最初から再生</button></div>
+      <div class="row" id="replay"><button id="restart">最初から再生</button><button id="listen">音が届く直前から再生</button></div>
       <div class="row"><button id="abort"></button></div>
-      <p id="hint"></p>
+      <p id="hint"></p><p id="soundhint"></p>
     </section>
   </div>
   <form id="form" autocomplete="off">
@@ -23,6 +23,10 @@
       <div class="field"><label for="logo">校章（PNG・SVG・JPEG。背景が透明のものがよい）</label><div class="file"><input id="logo" type="file" accept="image/png,image/svg+xml,image/jpeg"><button type="button" id="nologo">外す</button></div><em id="logoerr"></em></div>
       <label class="field">中継の説明<input name="place" maxlength="20" placeholder="串本町から中継"></label>
       <label class="field">お知らせ<input name="notice" maxlength="32" placeholder="例: 打ち上げは15:10に変更"></label>
+    </fieldset>
+    <fieldset><legend>音</legend><p>学校での聞こえ方を計算して合成する（録音ではない）。約40秒遅れて届き、遠ざかるほど小さくなる。本番のカメラ映像では流れない。</p>
+      <label><input type="checkbox" name="sound"> 学校での聞こえ方を流す</label>
+      <label class="field">音量<input type="range" name="volume" min="0" max="100" step="5"></label>
     </fieldset>
     <fieldset><legend>飛行の予定</legend><p>打ち上げからの時間。空欄は薄い文字の値を使う（3号機の計画値。フェアリング分離だけ2号機の実績）。</p><div id="events"></div></fieldset>
     <fieldset><legend>公開情報</legend><p>左上に出す。チェックした行だけ表示。</p><div id="info"></div></fieldset>

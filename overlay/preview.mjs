@@ -9,5 +9,5 @@ h = put(h, '<!doctype html>\n<html lang="ja"><meta charset="utf-8">', '<!DOCTYPE
 h = put(h, '<title>KSLS 操作</title>', '<title>KSLS 操作画面の試用版</title>\n<meta name="claude:search" content="ロケット打ち上げ中継の操作画面を試すページ。上に配信画面、下に操作ボタンと入力欄があり、時刻や表示項目を変えて反映すると配信画面が変わる。カメラとCGの切り替え、飛行中断も試せる。黒い背景の管制卓のような画面。配信オーバーレイ、スイッチャー、コントロールパネル。">');
 h = put(h, '<header>', `<style>.try{max-width:1240px;margin:0 auto;padding:16px 16px 0}.try p{margin:0 0 12px}.air{position:relative;aspect-ratio:16/9;max-height:70vh;margin:0 auto;background:#141a22;overflow:hidden;display:grid;place-items:center}.air iframe{position:absolute;inset:0;width:100%;height:100%;border:0}@media(min-width:900px){.try{padding:24px 24px 0}}</style></head><body>
 <header>`);
-h = put(h, '\n<main>', `\n<section class="try"><p>試用版。ここでの操作は、このページの中だけで動く。本番の配信には影響しない。水色の部分にカメラ映像が入る。</p><div class="air"><span>配信画面を読み込み中（約20MB）</span><iframe data-ksls title="配信画面" src="air.html?res=540"></iframe></div></section>\n<main>`);
+h = put(h, '\n<main>', `\n<section class="try"><p>試用版。ここでの操作は、このページの中だけで動く。本番の配信には影響しない。水色の部分にカメラ映像が入る。</p><div class="air"><span>配信画面を読み込み中（約20MB）</span><iframe data-ksls title="配信画面" allow="autoplay" src="air.html?res=540"></iframe></div></section>\n<main>`);
 fs.writeFileSync(`${out}/index.html`, put(h, '</html>', '</body></html>'));

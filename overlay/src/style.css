@@ -8,8 +8,8 @@
 .screen .gl { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* --cg は CG の濃さ（0〜1）。カメラのときは文字を小さくして下に寄せ、CG になるにつれて広げる */
 .screen .shade { position: absolute; inset: 0; background: linear-gradient(#03070c73, #03070c00 17%, #03070c00 62%, #03070ca6); opacity: var(--cg); }
-.hud > :is(.id, .tag, .notice, .clock, .next, .event) { --plate: rgb(3 7 12 / calc(.62 * (1 - var(--cg)))); background: var(--plate); padding: 14px; margin: -14px; border-radius: 2px; }
-.tag:empty, .notice:empty { display: none; }
+.hud > :is(.id, .tag, .notice, .clock, .next, .event, .delay) { --plate: rgb(3 7 12 / calc(.62 * (1 - var(--cg)))); background: var(--plate); padding: 14px; margin: -14px; border-radius: 2px; }
+.tag:empty, .notice:empty, .delay:empty { display: none; }
 .hud, .hud * { box-sizing: border-box; margin: 0; } .hud > * { position: absolute; white-space: nowrap; }
 .id { left: 48px; top: 36px; display: flex; align-items: center; gap: 18px; }
 .mission { font-size: 18px; line-height: 1; }
@@ -25,6 +25,7 @@
 .clock .num { position: absolute; left: 18px; bottom: 102px; opacity: var(--cg); font-size: 18px; }
 .next, .event { right: 48px; bottom: calc(38px + 42px * var(--cg)); text-align: right; transform-origin: calc(100% - 14px) calc(100% - 14px); } .next { transform: scale(calc(.88 + .12 * var(--cg))); }
 .next { display: flex; align-items: baseline; gap: 14px; line-height: .8; } .next span { font-size: 18px; } .next b { font-size: 44px; font-weight: 300; }
+.delay { right: 48px; bottom: calc(158px + 52px * var(--cg)); font-size: 18px; line-height: 1; }
 .event b { display: block; font-size: 50px; line-height: 1; font-weight: 300; } .event span { display: block; font-size: 18px; line-height: 1; margin-top: 16px; }
 .line { left: 48px; bottom: 56px; width: 1184px; height: 1px; background: #ffffff73; opacity: var(--cg); }
 .line .done { position: absolute; left: 0; top: -.5px; height: 2px; background: #fff; }

@@ -2,7 +2,8 @@ import { geoOrthographic, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import land110 from 'world-atlas/land-110m.json';
 import { clock, downrange, groundPoint, motion } from './flight.js';
-import { blank, resolve, toReference } from './mission.js';
+import { FIRST_DELAY } from './acoustics.js';
+import { blank, resolve, soundAllowed, toReference } from './mission.js';
 
 const LAND = feature(land110, land110.objects.land), W = 1184;
 const HOLD = 8; // 出来事の名前を大きく出す秒数
@@ -15,6 +16,7 @@ export class Hud {
       <canvas class="globe" width="600" height="600"></canvas>
       <div class="clock"><time></time><span class="num"></span></div>
       <div class="next"><span></span><b></b></div>
+      <div class="delay"></div>
       <div class="event"><b></b><span></span></div>
       <div class="line"><i class="done"></i><i class="now"></i></div>`;
     this.setPlan(resolve(blank()));
@@ -39,7 +41,9 @@ export class Hud {
   update(t, view, { cameraTag = '', aborted = null, waiting = false, launch = '', onAir = false, level = view === 'cg' ? 1 : 0 } = {}) {
     const now = aborted ?? t, $ = this.$, n = this.events.find((e) => e.t > now), l = this.events.filter((e) => e.t <= now).pop(), age = l ? now - l.t : 99, fresh = aborted === null && age < HOLD, ref = toReference(this.plan.events, now);
     this.root.dataset.view = view; this.root.parentElement.style.setProperty('--cg', level); this.root.classList.toggle('on-air', view !== 'cg' && onAir);
-    $('.tag').textContent = view === 'cg' ? '予定の再現CG。実際の飛行データではありません' : this.plan.show.tag ? cameraTag : '';
+    $('.tag').textContent = [view === 'cg' ? '予定の再現CG。実際の飛行データではありません' : this.plan.show.tag ? cameraTag : '', soundAllowed(this.plan, view) ? '音は合成' : ''].filter(Boolean).join('　');
+    // 無音の理由が分かるように、最初の音が学校に届くまでの秒数を出す
+    $('.delay').textContent = this.plan.sound && aborted === null && !waiting && t >= 0 && t < FIRST_DELAY ? `打ち上げの音が届くまで 約${Math.ceil(FIRST_DELAY - t)}秒` : '';
     $('time').textContent = waiting ? 'T−00:00' : clock(now);
     $('.done').style.width = $('.now').style.left = `${this.x(now)}px`;
     this.ticks.forEach((e, i) => e.classList.toggle('on', this.events[i].t <= now));

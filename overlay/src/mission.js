@@ -3,7 +3,7 @@ import { EVENTS } from './flight.js';
 
 export const SHOW = { logo: '校章', name: '機体名', tag: '中継の説明（カメラのとき）', clock: '時計', next: '次の出来事まで', event: '出来事の名前と説明', line: '飛行の進み（CGのとき）', globe: '地球儀（CGのとき）', numbers: '高度と速度（想定値、CGのとき）' };
 export const blank = () => ({
-  mode: 'rehearsal', name: '', launch: '2027-01-22T15:00:00', notice: '', place: '', logo: '',
+  mode: 'rehearsal', name: '', launch: '2027-01-22T15:00:00', notice: '', place: '', logo: '', sound: false, volume: 70,
   events: EVENTS.slice(1).map(() => ({ time: '', name: '', note: '', on: true })),
   info: [['射場', 'スペースポート紀伊'], ['搭載衛星', ''], ['軌道', ''], ['', '']].map(([label, value]) => ({ label, value, on: false })),
   show: Object.fromEntries(Object.keys(SHOW).map((k) => [k, k !== 'numbers'])),
@@ -17,6 +17,8 @@ export function parseTime(s) {
 }
 export function formatTime(t) { const p = (x) => String(x).padStart(2, '0'), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return (h ? `${h}:${p(m)}` : `${m}`) + `:${p(t % 60)}`; }
 export const cameraTag = (plan) => (plan.mode === 'live' ? plan.place : 'リハーサル');
+// 合成した音を流してよいか。本番のカメラ映像では、本物の音と間違えられるので流さない
+export const soundAllowed = (plan, view) => plan.sound && (plan.mode !== 'live' || view === 'cg');
 const pick = (s, d) => s.trim() || d;
 
 export function resolve(cfg) {
@@ -28,7 +30,7 @@ export function resolve(cfg) {
     else if (t <= events[i].t) errors[`event${i}`] = `「${events[i].name}」（${formatTime(events[i].t)}）より後にする`;
     events.push({ t: t ?? d.t, name: pick(e.name, d.name.replace(' ', '')), note: pick(e.note, d.note), on: e.on });
   });
-  return { mode: cfg.mode, name: pick(cfg.name, 'カイロス4号機'), launch, events, notice: cfg.notice.trim(), place: pick(cfg.place, '串本町から中継'), logo: cfg.logo, info: cfg.info.filter((r) => r.on && r.value.trim()), show: cfg.show, errors };
+  return { mode: cfg.mode, name: pick(cfg.name, 'カイロス4号機'), launch, events, notice: cfg.notice.trim(), place: pick(cfg.place, '串本町から中継'), logo: cfg.logo, sound: cfg.sound, volume: cfg.volume / 100, info: cfg.info.filter((r) => r.on && r.value.trim()), show: cfg.show, errors };
 }
 
 // 入力した時刻を、CG を作ったときの時刻に読み替える
