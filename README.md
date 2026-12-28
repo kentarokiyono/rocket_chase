@@ -82,7 +82,7 @@ cd overlay && npm install && npm run build   # 画面を変えたとき
 node overlay/test.mjs && node overlay/test_control.mjs && node overlay/test_sound.mjs   # 動作確認（Playwright が必要）
 ```
 
-公開用のページ: 視聴者向けは `site/`（映像は `node site/render.mjs`）、操作の試用版は `python demo/camera.py`（模擬カメラ映像）のあと `node overlay/preview.mjs` で `out/preview/` にできる。
+公開用のページ: 視聴者向けは `site/`（映像は `node site/render.mjs`）、操作の試用版は `python demo/ridge.py`（山並み）と `python demo/camera.py`（模擬カメラ映像）のあと `node overlay/preview.mjs` で `out/preview/` にできる。
 
 デモ動画の作り方:
 
@@ -94,5 +94,7 @@ node demo/record.mjs out/demo.mp4
 CG が重いときは URL に `?res=720` を付ける（CG を粗く描く）。Dynabook と OBS での動作は未確認。
 
 機体は無地。実機にある社名とマークは、使用許可がないため描かない。
+
+模擬カメラ映像の山と海は、国土地理院の標高タイルと全国最新写真（シームレス）を加工して作成。学校の位置は射点からの距離と方位で逆算した概略値、建物は描かず、木、空、雲、噴煙の見え方は想定。
 
 衛星画像は国土地理院「全国最新写真（シームレス）」を加工、NASA Blue Marble と夜間光（詳細は `overlay/assets/README.md`）。地図は Natural Earth（パブリックドメイン）、書体は Saira と Noto Sans CJK JP（いずれも SIL OFL）。
