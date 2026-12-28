@@ -3,28 +3,33 @@
 @import '@fontsource/saira/latin-400.css';
 @font-face { font-family: 'KJP'; src: url('./jp-light.woff2') format('woff2'); font-weight: 300; }
 @font-face { font-family: 'KJP'; src: url('./jp-regular.woff2') format('woff2'); font-weight: 400; }
-.screen { position: relative; width: 1280px; height: 720px; overflow: hidden; transform-origin: 0 0; color: #fff; --go: #ff7a3d;
+.screen { position: relative; width: 1280px; height: 720px; overflow: hidden; transform-origin: 0 0; color: #fff; --go: #ff7a3d; --cg: 0;
   font-family: 'Saira', 'KJP', 'Yu Gothic UI', sans-serif; font-weight: 400; font-variant-numeric: tabular-nums; }
 .screen .gl { position: absolute; inset: 0; width: 100%; height: 100%; }
-.screen .shade { position: absolute; inset: 0; background: linear-gradient(#03070c73, #03070c00 17%, #03070c00 62%, #03070ca6); }
+/* --cg は CG の濃さ（0〜1）。カメラのときは文字を小さくして下に寄せ、CG になるにつれて広げる */
+.screen .shade { position: absolute; inset: 0; background: linear-gradient(#03070c73, #03070c00 17%, #03070c00 62%, #03070ca6); opacity: var(--cg); }
+.hud > :is(.id, .tag, .notice, .clock, .next, .event) { --plate: rgb(3 7 12 / calc(.62 * (1 - var(--cg)))); background: var(--plate); padding: 14px; margin: -14px; border-radius: 2px; }
+.tag:empty, .notice:empty { display: none; }
 .hud, .hud * { box-sizing: border-box; margin: 0; } .hud > * { position: absolute; white-space: nowrap; }
-.mission { left: 48px; top: 36px; font-size: 18px; line-height: 1; }
+.id { left: 48px; top: 36px; display: flex; align-items: center; gap: 18px; }
+.mission { font-size: 18px; line-height: 1; }
+.on-air .tag::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--go); vertical-align: 1px; }
 .tag { right: 48px; top: 36px; font-size: 16px; line-height: 1.1; }
-.hud .off { display: none; }
-.info { left: 48px; top: 70px; display: grid; grid-template-columns: auto auto; gap: 9px 14px; font-size: 15px; line-height: 1; } .info dt { opacity: .72; }
-.logo { left: 48px; top: 30px; width: 84px; height: 84px; object-fit: contain; object-position: left top; } .with-logo .mission, .with-logo .info { left: 150px; }
-.notice { left: 48px; bottom: 206px; font-size: 24px; line-height: 1; }
+.hud .info:empty, .hud .off { display: none; }
+.hud .info { margin-top: 16px; display: grid; grid-template-columns: auto auto; gap: 9px 14px; font-size: 15px; line-height: 1; } .info dt { opacity: .72; }
+.logo { width: 84px; height: 84px; object-fit: contain; }
+.notice { left: 48px; bottom: calc(132px + 74px * var(--cg)); font-size: 24px; line-height: 1; }
 .hud .globe { right: 48px; top: 84px; width: 190px; height: 190px; }
-.clock { left: 45px; bottom: 82px; }
+.clock { left: 45px; bottom: calc(38px + 44px * var(--cg)); transform: scale(calc(.72 + .28 * var(--cg))); transform-origin: 14px calc(100% - 14px); }
 .clock time { display: block; font-size: 84px; line-height: .8; font-weight: 200; }
-.clock .num { position: absolute; left: 4px; bottom: 88px; font-size: 18px; }
-.next, .event { right: 48px; bottom: 80px; text-align: right; }
+.clock .num { position: absolute; left: 18px; bottom: 102px; opacity: var(--cg); font-size: 18px; }
+.next, .event { right: 48px; bottom: calc(38px + 42px * var(--cg)); text-align: right; transform-origin: calc(100% - 14px) calc(100% - 14px); } .next { transform: scale(calc(.88 + .12 * var(--cg))); }
 .next { display: flex; align-items: baseline; gap: 14px; line-height: .8; } .next span { font-size: 18px; } .next b { font-size: 44px; font-weight: 300; }
 .event b { display: block; font-size: 50px; line-height: 1; font-weight: 300; } .event span { display: block; font-size: 18px; line-height: 1; margin-top: 16px; }
-.line { left: 48px; bottom: 56px; width: 1184px; height: 1px; background: #ffffff73; }
+.line { left: 48px; bottom: 56px; width: 1184px; height: 1px; background: #ffffff73; opacity: var(--cg); }
 .line .done { position: absolute; left: 0; top: -.5px; height: 2px; background: #fff; }
 .line .now { position: absolute; top: -4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--go); z-index: 1; }
 .line div { position: absolute; top: -4px; width: 1px; height: 9px; background: #ffffffa6; } .line .on { background: #fff; }
-.line span { position: absolute; top: 19px; left: 0; transform: translateX(-50%); font-size: 15px; line-height: 1; opacity: 0; }
+.line span { position: absolute; top: 19px; left: 0; transform: translateX(-50%); font-size: 15px; line-height: 1; opacity: .72; }
 .line .first span { transform: none; } .line .last span { transform: translateX(-100%); }
-[data-view='cg'] .line span { opacity: .72; } [data-view='cg'] .line .on span { opacity: 1; }
+.line .on span { opacity: 1; }

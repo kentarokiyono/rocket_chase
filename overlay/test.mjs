@@ -14,10 +14,13 @@ p.on('pageerror', (e) => err.push(String(e))); p.on('console', (m) => m.type() =
 const view = () => p.evaluate(() => { const h = document.querySelector('.hud'); return h.dataset.view + (h.querySelector('.next b').textContent === '飛行中断' ? '+中断' : ''); });
 await p.goto('file://' + path.join(dir, 'broadcast.html') + '?t=60'); await p.waitForTimeout(1500); assert.equal(await view(), 'camera');
 const px = () => p.evaluate(() => Number(document.querySelector('.gl').style.opacity));
-assert.equal(await px(), 0, 'カメラ表示中はCGが透明');
-await p.keyboard.press('c'); await p.waitForTimeout(3000); assert.equal(await view(), 'cg'); assert.equal(await px(), 1);
+assert.equal(await px(), 0, 'カメラ表示中はCGが透明'); const css = (q, k) => p.evaluate(([q, k]) => getComputedStyle(document.querySelector(q))[k], [q, k]); assert.equal(await css('.line', 'opacity'), '0'); assert.equal(await css('.clock', 'backgroundColor'), 'rgba(3, 7, 12, 0.62)', '実写の上では文字の後ろに板を敷く'); assert.equal(await p.textContent('.tag'), 'リハーサル');
+await p.keyboard.press('c'); await p.waitForTimeout(3000); assert.equal(await view(), 'cg'); assert.equal(await px(), 1); assert.equal(await css('.line', 'opacity'), '1'); assert.equal(await css('.clock', 'backgroundColor'), 'rgba(3, 7, 12, 0)');
 await p.keyboard.press('a'); await p.waitForTimeout(1200); assert.equal(await view(), 'camera+中断'); assert.equal(await px(), 0, '中断でCGが消える'); const c = () => p.textContent('.clock time'), c1 = await c(); await p.waitForTimeout(1500); assert.equal(await c(), c1, '時計が止まる');
 await p.screenshot({ path: path.join(dir, '../out/abort.png'), omitBackground: true });
 assert.equal(await p.textContent('.next b'), '飛行中断');
 await p.goto('file://' + path.join(dir, 'broadcast.html') + '?t=125'); let ok = false; for (let i = 0; i < 20 && !ok; i++) { await p.waitForTimeout(1000); ok = (await view()) === 'cg'; } assert(ok, '見失うとCGになる');
+// OBS と同じ 1920x1080 でも、時計などが切れずに見える
+await p.setViewportSize({ width: 1920, height: 1080 }); await p.goto('file://' + path.join(dir, 'broadcast.html') + '?t=20&res=240'); await p.waitForTimeout(1500);
+for (const q of ['.mission', '.tag', '.clock time', '.next b']) assert(await p.evaluate((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(), h = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((x) => x.checkVisibility({ opacityProperty: true })); return r.bottom <= 1080 && r.right <= 1920 && h === e; }, q), `1920x1080 で ${q} が見える`);
 await b.close(); assert.deepEqual(err, []); console.log('OK');

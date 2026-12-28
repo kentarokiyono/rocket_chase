@@ -27,9 +27,9 @@ await k.setInputFiles('#logo', svg('<svg xmlns="http://www.w3.org/2000/svg" widt
 await o.locator('.logo').waitFor({ state: 'visible' }); assert.deepEqual(await o.evaluate(async () => { const i = document.querySelector('.logo'); await i.decode(); return [i.naturalWidth, i.naturalHeight]; }), [224, 112]);
 // 誤った時刻は反映できない
 await k.fill('[name="e2.time"]', '1:00'); assert(await k.isDisabled('#apply')); assert.match(await k.textContent('[data-err=event2]'), /より後/); await k.click('#revert'); assert.equal(await k.inputValue('[name="e2.time"]'), '');
-// 本番: 予定時刻で止まり、確認すると進む
+// 本番: 実写の表示が出る。予定時刻で止まり、確認すると進む
 const iso = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 19); await k.check('[value=live]'); await k.fill('[name=launch]', iso(Date.now() + 5000)); await k.click('#apply');
-await wait(o, () => document.querySelector('.next span').textContent === '打ち上げ予定'); assert(await k.isDisabled('[data-view=cg]')); await o.keyboard.press('c'); await o.waitForTimeout(500); assert.equal(await o.getAttribute('.hud', 'data-view'), 'camera', '打ち上げ前はCGを出さない'); await o.keyboard.press('v');
+await wait(o, () => document.querySelector('.next span').textContent === '打ち上げ予定'); assert.equal(await text('.tag'), '串本町から中継'); assert(await o.locator('.hud.on-air').count()); assert(await k.isDisabled('[data-view=cg]')); await o.keyboard.press('c'); await o.waitForTimeout(500); assert.equal(await o.getAttribute('.hud', 'data-view'), 'camera', '打ち上げ前はCGを出さない'); await o.keyboard.press('v');
 await wait(o, () => document.querySelector('.next b').textContent === '打ち上げ確認中'); await o.waitForTimeout(1500); assert.equal(await text('.clock time'), 'T−00:00');
 await k.click('#liftoff'); await wait(o, () => document.querySelector('.clock time').textContent.startsWith('T+')); const sec = async () => Number((await text('.clock time')).slice(-2)); const s0 = await sec(); await k.click('#plus'); await k.click('#plus'); await k.click('#plus'); await o.waitForTimeout(300); assert(await sec() >= s0 + 3);
 await o.waitForTimeout(9000); assert.equal(await o.getAttribute('.hud', 'data-view'), 'camera', '本番は自動でCGにならない');

@@ -11,7 +11,7 @@ export class Hud {
   constructor(root, { numbers = false } = {}) {
     this.root = root; this.numbers = numbers; this.$ = (s) => root.querySelector(s);
     root.innerHTML = `
-      <img class="logo" alt=""><div class="mission"></div><div class="tag"></div><dl class="info"></dl><div class="notice"></div>
+      <div class="id"><img class="logo" alt=""><div><div class="mission"></div><dl class="info"></dl></div></div><div class="tag"></div><div class="notice"></div>
       <canvas class="globe" width="600" height="600"></canvas>
       <div class="clock"><time></time><span class="num"></span></div>
       <div class="next"><span></span><b></b></div>
@@ -24,28 +24,28 @@ export class Hud {
   setPlan(plan) {
     const $ = this.$, el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; }, s = plan.show;
     this.plan = plan; this.events = plan.events.filter((e) => e.on);
-    const logo = Boolean(plan.logo && s.logo); if (logo) $('.logo').src = plan.logo; this.root.classList.toggle('with-logo', logo);
+    const logo = Boolean(plan.logo && s.logo); if (logo) $('.logo').src = plan.logo;
     $('.mission').textContent = plan.name; $('.notice').textContent = plan.notice;
     $('.info').replaceChildren(...plan.info.flatMap((r) => [el('dt', r.label), el('dd', r.value)]));
     this.ticks.forEach((e) => e.remove());
     this.events.forEach((e, i) => { const d = document.createElement('div'); d.className = i === 0 ? 'first' : i === this.events.length - 1 ? 'last' : ''; d.style.left = `${this.x(e.t)}px`; d.append(el('span', e.name)); $('.line').append(d); });
-    for (const [q, on] of [['.logo', logo], ['.mission', s.name], ['.info', plan.info.length], ['.clock time', s.clock], ['.event', s.event], ['.line', s.line], ['.globe', s.globe], ['.num', s.numbers || this.numbers]]) $(q).classList.toggle('off', !on);
+    for (const [q, on] of [['.id', logo || s.name || plan.info.length], ['.logo', logo], ['.mission', s.name], ['.info', plan.info.length], ['.clock time', s.clock], ['.event', s.event], ['.line', s.line], ['.globe', s.globe], ['.num', s.numbers || this.numbers]]) $(q).classList.toggle('off', !on);
   }
   get ticks() { return [...this.root.querySelectorAll('.line>div')]; }
 
   // 横軸は出来事ごとに等間隔
   x(t) { const v = this.events, i = v.findIndex((e) => e.t > t); if (t <= 0) return 0; return i < 0 ? W : (W / (v.length - 1)) * (i - 1 + (t - v[i - 1].t) / (v[i].t - v[i - 1].t)); }
 
-  update(t, view, { cameraTag = '', aborted = null, waiting = false, launch = '', level = view === 'cg' ? 1 : 0 } = {}) {
+  update(t, view, { cameraTag = '', aborted = null, waiting = false, launch = '', onAir = false, level = view === 'cg' ? 1 : 0 } = {}) {
     const now = aborted ?? t, $ = this.$, n = this.events.find((e) => e.t > now), l = this.events.filter((e) => e.t <= now).pop(), age = l ? now - l.t : 99, fresh = aborted === null && age < HOLD, ref = toReference(this.plan.events, now);
-    this.root.dataset.view = view;
-    $('.tag').textContent = view === 'cg' ? '予定の再現CG。実際の飛行データではありません' : cameraTag;
+    this.root.dataset.view = view; this.root.parentElement.style.setProperty('--cg', level); this.root.classList.toggle('on-air', view !== 'cg' && onAir);
+    $('.tag').textContent = view === 'cg' ? '予定の再現CG。実際の飛行データではありません' : this.plan.show.tag ? cameraTag : '';
     $('time').textContent = waiting ? 'T−00:00' : clock(now);
     $('.done').style.width = $('.now').style.left = `${this.x(now)}px`;
     this.ticks.forEach((e, i) => e.classList.toggle('on', this.events[i].t <= now));
     const left = n ? Math.ceil(n.t - now) : 0;
     const [cap, big] = aborted !== null ? ['', '飛行中断'] : waiting ? ['', '打ち上げ確認中'] : now < 0 && launch ? ['打ち上げ予定', launch] : n ? [`${n.name}まで`, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`] : ['', ''];
-    $('.next span').textContent = cap; $('.next b').textContent = big; $('.next').classList.toggle('off', !this.plan.show.next && aborted === null && !waiting);
+    $('.next span').textContent = cap; $('.next b').textContent = big; $('.next').classList.toggle('off', !big || (!this.plan.show.next && aborted === null && !waiting));
     const quiet = fresh && this.plan.show.event; $('.next').style.opacity = quiet ? 0 : Math.min(l && this.plan.show.event ? (age - HOLD) / 0.5 : 1, 1);
     $('.event').style.opacity = fresh ? Math.min(age / 0.6, 1, (HOLD - age) / 0.5) : 0;
     if (l) { $('.event b').textContent = l.name; $('.event span').textContent = l.note; }

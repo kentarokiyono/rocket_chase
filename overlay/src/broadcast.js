@@ -4,7 +4,7 @@
 import { Screen } from './screen.js';
 import { ViewSelector } from './view.js';
 import { Store } from './store.js';
-import { freshLive, launchLabel, missionTime, resolve } from './mission.js';
+import { cameraTag, freshLive, launchLabel, missionTime, resolve } from './mission.js';
 
 const q = new URLSearchParams(location.search), log = window.KAIROS_LOG?.rows ?? [];
 const root = document.getElementById('screen'), fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); root.style.transform = `scale(${k})`; return k; }, scale = fit();
@@ -24,7 +24,7 @@ screen.ready.then(function loop() {
   const tracking = live || (log.length > 0 && t <= log.at(-1).t + 1 && log[i].state === 'TRACK');
   view.manual = live && t < 0 ? null : s.manual; view.abortedAt = s.abortedAt;
   const v = view.update(t, tracking);
-  screen.render(t, v, { aborted: s.abortedAt, level: view.level, waiting, launch: live ? launchLabel(plan.launch, Date.now()) : '' });
+  screen.render(t, v, { aborted: s.abortedAt, level: view.level, waiting, cameraTag: cameraTag(plan), onAir: live, launch: live ? launchLabel(plan.launch, Date.now()) : '' });
   if (performance.now() - beat > 400) { beat = performance.now(); store.beat({ view: v }); }
   requestAnimationFrame(loop);
 });

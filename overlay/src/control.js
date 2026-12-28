@@ -2,7 +2,7 @@
 import { Hud } from './hud.js';
 import { Store } from './store.js';
 import { EVENTS, clock } from './flight.js';
-import { SHOW, formatTime, freshLive, launchLabel, liftoffAt, missionTime, resolve } from './mission.js';
+import { SHOW, cameraTag, formatTime, freshLive, launchLabel, liftoffAt, missionTime, resolve } from './mission.js';
 import './control.css';
 
 const $ = (s) => document.querySelector(s), form = $('#form');
@@ -27,13 +27,13 @@ $('#when').append(new Option('いま', 'now'), new Option('打ち上げ前', '-6
 const F = form.elements;
 function fill(c) {
   logo = c.logo; $('#logo').value = '';
-  F.mode.value = c.mode; for (const k of ['name', 'launch', 'notice']) F[k].value = c[k];
+  F.mode.value = c.mode; for (const k of ['name', 'launch', 'notice', 'place']) F[k].value = c[k];
   c.events.forEach((e, i) => { for (const k of ['time', 'name', 'note']) F[`e${i}.${k}`].value = e[k]; F[`e${i}.on`].checked = e.on; });
   c.info.forEach((r, i) => { F[`i${i}.label`].value = r.label; F[`i${i}.value`].value = r.value; F[`i${i}.on`].checked = r.on; });
   for (const k of Object.keys(SHOW)) F[`s.${k}`].checked = c.show[k];
 }
 const read = () => ({
-  mode: F.mode.value, name: F.name.value, launch: F.launch.value, notice: F.notice.value, logo,
+  mode: F.mode.value, name: F.name.value, launch: F.launch.value, notice: F.notice.value, place: F.place.value, logo,
   events: EVENTS.slice(1).map((_, i) => ({ time: F[`e${i}.time`].value, name: F[`e${i}.name`].value, note: F[`e${i}.note`].value, on: F[`e${i}.on`].checked })),
   info: [0, 1, 2, 3].map((i) => ({ label: F[`i${i}.label`].value, value: F[`i${i}.value`].value, on: F[`i${i}.on`].checked })),
   show: Object.fromEntries(Object.keys(SHOW).map((k) => [k, F[`s.${k}`].checked])),
@@ -85,9 +85,9 @@ function tick() {
   document.querySelectorAll('#views button').forEach((b) => { b.classList.toggle('on', s.abortedAt === null && (s.manual ?? (real ? 'camera' : '')) === b.dataset.view); b.disabled = s.abortedAt !== null || (real && t < 0); });
   $('#hint').textContent = !real ? '' : s.abortedAt !== null ? '時計を止め、CGを出していない。' : waiting ? '打ち上がったら「打ち上げを確認した」を押す。押すまで時計は進まない。' : up ? '' : 'CGは打ち上げを確認したあとに選べる。';
   if (Object.keys(shown.errors).length) return;
-  const w = $('#when').value, label = launchLabel(shown.launch, Date.now()), L = shown.mode === 'live' ? label : '';
-  if (w === 'now') { const m = missionTime(shown, s, Date.now()); hud.update(m.t, ok ? onAir : 'camera', { aborted: s.abortedAt, waiting: m.waiting, launch: L }); }
-  else { const e = w[0] === 'e' ? Number(w.slice(1)) : -1, v = e > 0 ? 'cg' : 'camera'; hud.update(e < 0 ? Number(w) : shown.events[e].t + 2, v, { launch: L }); }
+  const w = $('#when').value, label = launchLabel(shown.launch, Date.now()), L = shown.mode === 'live' ? label : '', air = { cameraTag: cameraTag(shown), onAir: shown.mode === 'live' };
+  if (w === 'now') { const m = missionTime(shown, s, Date.now()); hud.update(m.t, ok ? onAir : 'camera', { aborted: s.abortedAt, waiting: m.waiting, launch: L, ...air }); }
+  else { const e = w[0] === 'e' ? Number(w.slice(1)) : -1, v = e > 0 ? 'cg' : 'camera'; hud.update(e < 0 ? Number(w) : shown.events[e].t + 2, v, { launch: L, ...air }); }
 }
 store.onChange((s) => { plan = resolve(s.cfg); if (!dirty || JSON.stringify(draft) === JSON.stringify(s.cfg)) fill(s.cfg); check(); tick(); });
 setInterval(tick, 200);

@@ -21,6 +21,7 @@
       <label class="field">機体名<input name="name" maxlength="20" placeholder="カイロス4号機"></label>
       <label class="field">予定日時（日本時間）<input name="launch" type="datetime-local" step="1"><em data-err="launch"></em></label>
       <div class="field"><label for="logo">校章（PNG・SVG・JPEG。背景が透明のものがよい）</label><div class="file"><input id="logo" type="file" accept="image/png,image/svg+xml,image/jpeg"><button type="button" id="nologo">外す</button></div><em id="logoerr"></em></div>
+      <label class="field">中継の説明<input name="place" maxlength="20" placeholder="串本町から中継"></label>
       <label class="field">お知らせ<input name="notice" maxlength="32" placeholder="例: 打ち上げは15:10に変更"></label>
     </fieldset>
     <fieldset><legend>飛行の予定</legend><p>打ち上げからの時間。空欄は薄い文字の値を使う（3号機の計画値。フェアリング分離だけ2号機の実績）。</p><div id="events"></div></fieldset>
