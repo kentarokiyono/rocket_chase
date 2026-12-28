@@ -1,15 +1,19 @@
-body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080c; color: #fff; font-family: 'Saira', 'KJP'; position: relative; font-variant-numeric: tabular-nums; }
-body * { box-sizing: border-box; }
-#panels > * { position: absolute; }
+body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080c; color: #fff; font-family: 'Saira', 'KJP'; position: relative; font-variant-numeric: tabular-nums; font-weight: 400; }
+body * { box-sizing: border-box; } h1, h2, p { margin: 0; font-weight: 300; }
+#panels > * { position: absolute; } #low { inset: 0; } #low > * { position: absolute; }
 #main { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; z-index: 2; background: #000; overflow: hidden; }
 #feed { position: absolute; inset: 0; width: 1280px; height: 720px; }
-#rig { left: 1360px; top: 40px; width: 520px; height: 720px; } #rig canvas { width: 520px; height: 720px; display: block; }
+#rig { left: 1360px; top: 40px; width: 520px; height: 720px; transform-origin: 0 0; } #rig canvas { width: 520px; height: 720px; display: block; }
 #rig::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(#05080c00, #05080c 62%); }
 #rig .read { z-index: 1; position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
-.read div { font-size: 20px; line-height: 1; } .read b { display: block; font-size: 54px; line-height: .8; font-weight: 200; margin-top: 18px; } .read div:last-child { color: #ff7a3d; }
+.read div { font-size: 22px; line-height: 1; } .read b { display: block; font-size: 54px; line-height: .8; font-weight: 200; margin-top: 18px; } .read div:last-child { color: #ff7a3d; }
 #tele, #wide { top: 800px; width: 427px; height: 240px; } #tele { left: 40px; } #wide { left: 507px; }
-.cap { font-size: 18px; line-height: 1; top: 1010px; text-shadow: 0 0 5px #000, 0 0 2px #000; }
-#state { left: 974px; top: 802px; font-size: 40px; line-height: 1; font-weight: 300; }
-#err { right: 40px; top: 802px; font-size: 40px; line-height: 1; font-weight: 200; } #errcap { right: 190px; top: 822px; font-size: 18px; line-height: 1; }
-#chart { left: 974px; top: 872px; width: 906px; height: 168px; }
-#speed { position: absolute; z-index: 3; left: 0; right: 0; top: 74px; text-align: center; font-size: 30px; line-height: 1; font-weight: 300; }
+.cap { font-size: 20px; line-height: 1; top: 1008px; text-shadow: 0 0 5px #000, 0 0 2px #000, 0 0 2px #000; }
+#say { left: 990px; top: 800px; width: 890px; } #say b { display: block; font-size: 50px; line-height: 1.15; font-weight: 300; } #say p { margin-top: 20px; font-size: 30px; line-height: 1.55; font-weight: 400; color: #ffffffd9; white-space: pre-line; }
+#speed { position: absolute; z-index: 3; left: 40px; width: 1280px; top: 74px; text-align: center; font-size: 30px; line-height: 1; font-weight: 300; text-shadow: 0 0 6px #000a; }
+#intro, #outro { position: absolute; inset: 0; } #intro h1 { position: absolute; left: 120px; top: 84px; font-size: 58px; line-height: 1; } .sub { position: absolute; left: 122px; top: 166px; font-size: 30px; line-height: 1; color: #ffffffd9; }
+.node { position: absolute; } .node b { display: block; font-size: 36px; line-height: 1.2; font-weight: 300; } .node span { display: block; margin-top: 10px; font-size: 26px; line-height: 1.3; color: #ffffffd9; }
+.box { padding: 28px 30px; border: 1.5px solid #ffffff73; border-radius: 4px; background: #0b1016; } .lab { position: absolute; text-align: center; font-size: 26px; line-height: 1; }
+#intro { z-index: 1; } #wires { position: absolute; inset: 0; }
+#outro { z-index: 4; background: #05080c; padding: 170px 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 100px; align-content: start; } #outro h2 { font-size: 54px; line-height: 1.2; padding-bottom: 26px; margin-bottom: 20px; border-bottom: 1.5px solid #ffffff73; }
+#outro div p { font-size: 34px; line-height: 1.5; padding: 14px 0; font-weight: 400; } #outro div:nth-child(1) h2 { border-color: #ff7a3d; } .note { position: absolute; left: 120px; right: 120px; bottom: 70px; font-size: 24px; line-height: 1.6; color: #ffffffbf; font-weight: 400 !important; }

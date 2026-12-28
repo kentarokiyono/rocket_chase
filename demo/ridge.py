@@ -1,4 +1,4 @@
-"""学校から射場の方向に見える山並みと海を、標高データと航空写真から描く → out/ridge.npz
+"""学校から射場の方向に見える山並みと海を、標高データと航空写真から描く → out/ridge.npz, out/ridge_wide.npz
 
 国土地理院の標高タイル（5m・10mメッシュ）と全国最新写真を out/dem に保存して使う。
 建物と電柱はデータにないため描かない。木の高さは仮定。
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEM = ROOT / "out/dem"
 BASE = "https://cyberjapandata.gsi.go.jp/xyz"
 SCHOOL, EYE = (33.46288, 135.77889), 16.0  # 射点から config.Site の距離と方位で逆算した位置、カメラの標高m
-AZ0, AZ1, EL0, EL1, RES = 41.0, 56.0, -1.3, 1.1, 0.002
+EL0, EL1 = -1.3, 1.1
 SUN_AZ, SUN_EL = 227.0, 19.0  # 1月22日15時すぎ
 NEAR_KM = 4.0  # これより手前の岩場や防波堤は、標高データが粗く形が崩れるので海として描く
 CELL = 0.75  # 樹冠の模様の1画素 m
@@ -87,11 +87,12 @@ def crowns():
     return cv2.GaussianBlur(dome, (0, 0), 0.8), tone
 
 
-def main():
+def main(name, AZ0, AZ1, RES):
     DEM.mkdir(parents=True, exist_ok=True)
-    a, ha, ax, ay = fetch("dem5a_png", "png", 15, 40, 57, 19)
-    b, hb, bx, by = fetch("dem_png", "png", 14, 40, 57, 19)
-    p, hp, px, py = fetch("seamlessphoto", "jpg", 16, 40, 57, 17)
+    A0, A1 = AZ0 - 1, AZ1 + 1
+    a, ha, ax, ay = fetch("dem5a_png", "png", 15, A0, A1, 19)
+    b, hb, bx, by = fetch("dem_png", "png", 14, A0, A1, 19)
+    p, hp, px, py = fetch("seamlessphoto", "jpg", 16, A0, A1, 17)
     (a, oka), (b, okb) = height(a, ha), height(b, hb)
     photo = (cv2.GaussianBlur(p, (0, 0), 0.8).astype(np.float32) / 255) ** 2.2
     crown, tone = crowns()
@@ -148,7 +149,7 @@ def main():
             hit = j < len(dist)
             rgb[hit, i0 + k] = c[k, j[hit]]
             far[hit, i0 + k] = dist[j[hit]]
-    np.savez_compressed(ROOT / "out/ridge.npz", rgb=rgb.astype(np.float16), far=far.astype(np.float16), az0=AZ0, el1=EL1, res=RES)
+    np.savez_compressed(ROOT / f"out/{name}.npz", rgb=rgb.astype(np.float16), far=far.astype(np.float16), az0=AZ0, el1=EL1, res=RES)
     line = els[np.argmax(np.isfinite(far), axis=0)]
     print("稜線の仰角", {float(z): round(float(line[int((z - AZ0) / RES)]), 2) for z in (45, 47, 48.3, 50, 52, 54)})
 
@@ -158,4 +159,5 @@ def ground_at(ground, e, n):
 
 
 if __name__ == "__main__":
-    main()
+    main("ridge", 41.0, 56.0, 0.002)
+    main("ridge_wide", 22.0, 76.0, 0.015)  # 広角カメラ用

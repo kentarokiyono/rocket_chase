@@ -17,7 +17,7 @@ else {
   const out = a[0], N = Number(a[1] ?? 4), parts = [];
   const run = async (k) => {
     const [b, p, d] = await open(), n = Math.floor(d * FPS), from = Math.floor((n * k) / N), to = Math.floor((n * (k + 1)) / N), f = `${out}.${k}.mp4`; parts[k] = f;
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', FPS, '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-threads', '1', f], { stdio: ['pipe', 'inherit', 'inherit'] }), end = new Promise((ok) => ff.on('close', ok));
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', FPS, '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-threads', '1', f], { stdio: ['pipe', 'inherit', 'inherit'] }), end = new Promise((ok) => ff.on('close', ok));
     for (let i = from; i < to; i++) { const j = await shot(p, i / FPS, { type: 'jpeg', quality: 93 }); if (!ff.stdin.write(j)) await new Promise((ok) => ff.stdin.once('drain', ok)); }
     ff.stdin.end(); if (await end) throw new Error('ffmpeg'); await b.close();
   };

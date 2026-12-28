@@ -51,15 +51,16 @@ def make_puffs(count=20, n=192):
 
 
 class Look:
-    def __init__(self, sc, cam, site=Site()):
+    def __init__(self, sc, cam, site=Site(), ridge="ridge"):
         self.sim, self.sc, self.cam, self.site = Scene(sc, site), sc, cam, site
-        z = np.load(ROOT / "out/ridge.npz")
+        z = np.load(ROOT / f"out/{ridge}.npz")
         rgb, far = z["rgb"].astype(np.float32), z["far"].astype(np.float32)
         self.az0, self.el1, self.res = float(z["az0"]), float(z["el1"]), float(z["res"])
         land = np.isfinite(far)
         t = np.exp(-np.where(land, far, 0) / HAZE_KM)[..., None]
         # 透明度をかけた色で持ち、縁のにじみを防ぐ
         self.land = np.dstack([(rgb * t + HORIZON * 0.92 * (1 - t)) * land[..., None], land.astype(np.float32)])
+        self.land[-1] = self.land[-1].mean(0)  # 範囲より下はなだらかな海にする
         self.puffs = make_puffs()
         self.clouds = [self._cloud(c, i) for i, c in enumerate(sc.clouds)]
         self.cirrus = np.clip(fbm(900, 1800, 260, 77, 8, 0.6) * 0.5 + 0.1, 0, 2)
@@ -84,7 +85,10 @@ class Look:
         slope = sum((thick - np.roll(thick, (k, k // 3), (0, 1))) / k for k in (6, 14, 32))
         soft = cv2.GaussianBlur(d, (0, 0), 60)
         light = 0.62 + 0.30 * np.tanh(16 * slope) + 0.05 * b - 0.22 * (soft - 0.5)
-        return c.az - hw, c.el + hh, res, (1 - np.exp(-5.5 * c.density * d**1.4)).astype(np.float32), np.clip(light, 0.2, 1.0).astype(np.float32)
+        alpha, light = (1 - np.exp(-5.5 * c.density * d**1.4)).astype(np.float32), np.clip(light, 0.2, 1.0).astype(np.float32)
+        k = max(int(self.cam.deg_per_px / res), 1)  # 画角の広いカメラでは、先に粗くしてちらつきを防ぐ
+        alpha, light = (cv2.resize(m, (w // k, h // k), interpolation=cv2.INTER_AREA) for m in (alpha, light))
+        return c.az - hw, c.el + hh, res * k, alpha, light
 
     @staticmethod
     def _pick(m, x, y, mode=cv2.BORDER_CONSTANT):
@@ -112,7 +116,7 @@ class Look:
             x, y = (gaz - self.az0) / self.res, (self.el1 - gel) / self.res
             x = x + (0.5 * np.sin(y * 0.11 + t * 9) + 0.4 * np.sin(y * 0.23 - t * 13)).astype(np.float32)
             y = y + (0.45 * np.sin(x * 0.07 + t * 8)).astype(np.float32)
-            m = self._pick(self.land, x, y)
+            m = self._pick(self.land, x, np.minimum(y, self.land.shape[0] - 1.01))
             img = img * (1 - m[..., 3:]) + m[..., :3]
         img = cv2.GaussianBlur(img, (0, 0), 0.75)
         out = self.curve[(np.clip(self._tone(img), 0, 1) * 4095).astype(np.int32)]

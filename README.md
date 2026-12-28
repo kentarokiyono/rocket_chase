@@ -84,11 +84,13 @@ node overlay/test.mjs && node overlay/test_control.mjs && node overlay/test_soun
 
 公開用のページ: 視聴者向けは `site/`（映像は `node site/render.mjs`）、操作の試用版は `python demo/ridge.py`（山並み）と `python demo/camera.py`（模擬カメラ映像）のあと `node overlay/preview.mjs` で `out/preview/` にできる。
 
-デモ動画の作り方:
+仕組みの動画の作り方（追尾の計算は簡略な模擬画像で行い、見た目だけ描き直す）:
 
 ```sh
-python -m kairos_tracker.sim.export --scenario clouds --frames demo/edit.json
-node demo/record.mjs out/demo.mp4
+python -m kairos_tracker.sim.export --scenario clouds
+python demo/ridge.py && python demo/frames.py
+node demo/record.mjs out/howto_v.mp4 && node demo/sound.mjs out/howto.wav
+ffmpeg -i out/howto_v.mp4 -i out/howto.wav -c:v copy -c:a aac -b:a 192k -shortest out/howto.mp4
 ```
 
 CG が重いときは URL に `?res=720` を付ける（CG を粗く描く）。Dynabook と OBS での動作は未確認。
